@@ -1,13 +1,10 @@
 from cohere import ClientV2
-from dotenv import load_dotenv
-import os
 import time
 import numpy as np
+from config import *
 
 # Load API key
-load_dotenv()
-cohere_api_key = os.getenv('COHERE_API_KEY')
-co = ClientV2(api_key=cohere_api_key)
+co = ClientV2(api_key=COHERE_API_KEY)
 
 # Configure batching to respect rate limits
 # Cohere trial and free keys have strict rate limits.

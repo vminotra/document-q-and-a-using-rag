@@ -1,11 +1,9 @@
 import chromadb
+from config import *
 
 # Initialize ChromaDB client
-# client = chromadb.Client()  # In-memory client
-db_path = "C:/Users/vik20/Desktop/rag-project"
+db_path = CHROMA_PERSIST_DIRECTORY
 client = chromadb.PersistentClient(path=db_path)
-
-# Delete collection if it exists (useful for experimentation)
 
 
 def create_collection():
