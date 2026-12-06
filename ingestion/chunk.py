@@ -7,19 +7,6 @@ nltk.download('punkt', quiet=True)
 nltk.download('punkt_tab', quiet=True)
 
 
-# Load paper metadata
-# df = pd.read_csv('arxiv_20papers_metadata.csv')
-# papers_dir = Path('arxiv_fulltext_papers')
-
-# print(f"Loaded {len(df)} papers")
-# print(f"\nPapers per category:")
-# print(df['category'].value_counts().sort_index())
-#
-# # Calculate corpus statistics
-# total_words = 0
-# word_counts = []
-
-
 def chunk_text_fixed_tokens(text, chunk_size=512, overlap=100):
 
     """
@@ -33,6 +20,13 @@ def chunk_text_fixed_tokens(text, chunk_size=512, overlap=100):
     Returns:
         List of text chunks
     """
+
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be positive")
+
+    if overlap < 0 or overlap >= chunk_size:
+        raise ValueError("overlap must be non-negative and smaller than chunk_size")
+    
     # We'll use tiktoken just to approximate token lengths.
     # In production, you'd usually match the tokenizer to your embedding model.
     encoding = tiktoken.get_encoding("cl100k_base")
@@ -95,10 +89,7 @@ def chunk_text_by_sentences(text, target_words=400, min_words=100):
             current_word_count += sentence_words
 
     # Don't forget the last chunk
-    if current_chunk and current_word_count >= min_words:
+    if current_chunk:
         chunks.append(' '.join(current_chunk))
 
     return chunks
-
-
-# Test on a sample paper
