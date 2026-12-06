@@ -1,7 +1,7 @@
 from cohere import ClientV2
 import time
 import numpy as np
-from config import *
+from app.config import *
 
 # Load API key
 co = ClientV2(api_key=COHERE_API_KEY)
@@ -13,7 +13,22 @@ co = ClientV2(api_key=COHERE_API_KEY)
 # wait_time = 15   # Seconds between batches
 
 
-def generate_chunk_embeddings(all_chunks, batch_size, wait_time):
+def get_float_embeddings(response):
+
+    embeddings = getattr(response.embeddings, "float", None)
+
+    if embeddings is None:
+        embeddings = getattr(
+            response.embeddings, "float_", None
+        )
+
+    if embeddings is None:
+        raise ValueError("Float embeddings not found")
+
+    return embeddings
+
+
+def generate_chunk_embeddings(all_chunks, batch_size=15, wait_time=15):
 
     print("Generating embeddings for fixed token chunks...")
     print(f"Total chunks: {len(all_chunks)}")
@@ -36,7 +51,7 @@ def generate_chunk_embeddings(all_chunks, batch_size, wait_time):
                 input_type='search_document',
                 embedding_types=['float']
             )
-            all_embeddings.extend(response.embeddings.float_)
+            all_embeddings.extend(get_float_embeddings(response))
 
             # Wait between batches to avoid rate limits
             if batch_idx < num_batches - 1:
@@ -66,3 +81,15 @@ def generate_chunk_embeddings(all_chunks, batch_size, wait_time):
     print(f"Embeddings shape: {embeddings_array.shape}")
 
     return embeddings_array
+
+
+def generate_query_embedding(query):
+
+    response = co.embed(
+        texts=[query],
+        model="embed-v4.0",
+        input_type="search_query",
+        embedding_types=["float"]
+    )
+
+    return get_float_embeddings(response)[0]
