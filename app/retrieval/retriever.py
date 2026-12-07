@@ -1,7 +1,7 @@
 from app.ingestion.embed import generate_query_embedding
 
 
-def retrieve_relevant_chunks(collection, query, top_k=5, document_id=None):
+def retrieve_relevant_chunks(collection, query, top_k=5, document_id_list=None):
 
     if not query.strip():
         raise ValueError("Query cannot be empty")
@@ -11,16 +11,31 @@ def retrieve_relevant_chunks(collection, query, top_k=5, document_id=None):
 
     query_embedding = generate_query_embedding(query)
 
-    where_filter = None
+    where_filter = {
+        "document_id": {
+            "$in": document_id_list
+        }
+    }
 
     # chatgpt said to use [query_embedding.tolist()]
     # but while running we get an error saying list object has no tolist attr
     # so query_embedding is already a list type
 
-    results = collection.query(query_embedding,
-                               n_results=top_k,
-                               where=where_filter,
-                               include=["documents", "metadatas", "distances"])
+    # Apply document filter only when requested
+    query_params = {
+        "query_embeddings": query_embedding,
+        "n_results": top_k,
+        "include": [
+            "documents",
+            "metadatas",
+            "distances"
+        ]
+    }
+
+    if document_id_list:
+        query_params["where"] = where_filter
+
+    results = collection.query(**query_params)
 
     retrieved_chunks = []
 
