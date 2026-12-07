@@ -1,4 +1,4 @@
-from ingestion.chunk import (
+from app.ingestion.chunk import (
     chunk_text_fixed_tokens,
     chunk_text_by_sentences
 )
