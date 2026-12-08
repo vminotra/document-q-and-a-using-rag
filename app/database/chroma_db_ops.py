@@ -45,6 +45,7 @@ def reset_collection(collection_name, metadata_dict=None):
 def insert_chunks(
     collection,
     document_id,
+    document_name,
     all_chunks,
     embeddings_array,
     chunk_metadata
@@ -72,7 +73,7 @@ def insert_chunks(
 
     # Ensure every chunk has its document ID in metadata
     metadatas = [
-        {**metadata, "document_id": document_id}
+        {**metadata, "document_id": document_id, "document_name": document_name}
         for metadata in chunk_metadata
     ]
 
