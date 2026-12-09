@@ -1,6 +1,6 @@
 ﻿# Technical document Q&A app using RAG 
 
- This is is a small app where you input documents in PDF form so that you can ask questions about the pdf contents.
+ This is is a small app where you input PDF documents so that you can ask questions about the pdf contents.
 
  The pipeline looks like this:
 
