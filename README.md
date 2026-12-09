@@ -5,7 +5,8 @@
  The pipeline looks like this:
 
  PDFs  -> Chunks -> Embeddings -> Store in a vector db -> Pass a query -> Generate query embeddings -> Retrieve relevant chunks from vector db ->
- Build context from relevant chunks -> Generate LLM prompt using the context -> Pass the prompt to the LLM API -> Natural language answer
+ Build context from relevant chunks -> Generate LLM prompt using the context -> Pass the prompt to the LLM API -> Natural language answer.
+ 
  Generated answers will contain source citations which include document name and page number.
  
 I'm using two chunking strategies:
