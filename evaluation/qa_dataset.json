@@ -1,0 +1,81 @@
+[
+  {
+    "id": "Q001",
+    "question": "How is scientific research shared?",
+    "answerable": true,
+    "document_id": "test_doc_0",
+    "relevant_pages": [1],
+    "expected_answer": "through writing scientific papers",
+    "expected_facts": [
+      "scientific research is shared through scientific papers"
+    ]
+  },
+  {
+    "id": "Q002",
+    "question": "what should be kept in mind while writing a paper and what should the introduction explain?",
+    "answerable": true,
+    "document_id": "test_doc_0",
+    "relevant_pages": [1, 2],
+    "expected_answer": "Three things should be kept in mind, an audience that knows nothing should be able to understand it, the paper should contain enough detail to replicate the experiment, the paper should be written in context of the scientific community's discussion on the topic.The introduction should include context of the experiment, basic goals, methods and results.",
+    "expected_facts": [
+      "The paper should be understandable to an audience unfamiliar with the topic",
+      "The paper should contain enough details to replicate the experiment",
+      "The paper should place the research in context of the scientific community's discussion",
+      "The introduction should contain context of the experiment, basic goals, methods, results."
+    ]
+  },
+  {
+    "id": "Q003",
+    "question": "What is the copper penny experiment?",
+    "answerable": true,
+    "document_id": "test_doc_0",
+    "relevant_pages": [1],
+    "expected_answer": "The copper penny experiment investigates how to remove the oxidisation layer from copper",
+    "expected_facts": [
+      "Copper penny was dipped in acetic acid and deionized water",
+      "The experiment aimed to figure out how to remove the oxidised layer from copper"
+    ]
+  },
+  {
+    "id": "Q004",
+    "question": "What all sections does a scientific paper require?",
+    "answerable": true,
+    "document_id": "test_doc_0",
+    "relevant_pages": [1, 2, 3, 4],
+    "expected_answer": "The paper should include an abstract, introduction, materials and methods, results, discussions and conclusions",
+    "expected_facts": [
+      "Scientific papers include abstract, introduction",
+      "Scientific papers also include materials and methods, results, discussion and conclusion"
+    ]
+  },
+  {
+    "id": "Q005",
+    "question": "What experiments are used as examples?",
+    "answerable": true,
+    "document_id": "test_doc_0",
+    "relevant_pages": [1, 4, 6],
+    "expected_answer": "Copper penny experiment, weighing a balloon",
+    "expected_facts": [
+      "Copper penny experiment",
+      "Weighing a balloon"
+    ]
+  },
+  {
+    "id": "Q006",
+    "question": "What is the capital of Canada?",
+    "answerable": false,
+    "document_id": "test_doc_0",
+    "relevant_pages": [],
+    "expected_answer": null,
+    "expected_facts": []
+  },
+  {
+    "id": "Q007",
+    "question": "What year was Abraham Lincoln born?",
+    "answerable": false,
+    "document_id": "test_doc_0",
+    "relevant_pages": [],
+    "expected_answer": null,
+    "expected_facts": []
+  }
+]
