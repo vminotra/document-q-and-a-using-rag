@@ -5,11 +5,19 @@ from app.ingestion.chunk_adapter import chunk_pdf_pages
 from app.ingestion.embed import generate_chunk_embeddings
 
 
-def ingest_document(pdf_path, document_id, collection, strategy="fixed_token"):
+def ingest_document(pdf_path,
+                    document_id,
+                    collection,
+                    strategy="fixed_token",
+                    chunk_size=512,
+                    overlap=100,
+                    target_words=400,
+                    min_words=100
+):
 
     document_name = Path(pdf_path).name
     pdf_text = extract_pdf_text(pdf_path)
-    pdf_chunks = chunk_pdf_pages(pdf_text["pages"], strategy)
+    pdf_chunks = chunk_pdf_pages(pdf_text["pages"], strategy=strategy, target_words=target_words, min_words=min_words)
 
     if not pdf_chunks:
         raise ValueError("No text chunks were extracted from the PDF.")
@@ -22,7 +30,7 @@ def ingest_document(pdf_path, document_id, collection, strategy="fixed_token"):
                                "page_number": chunk["page_number"],
                                "strategy": chunk["strategy"]})
 
-    pdf_embeddings = generate_chunk_embeddings(chunk_text)
+    pdf_embeddings = generate_chunk_embeddings(chunk_text, chunking_strategy=strategy)
 
     insert_chunks(collection=collection,
                   document_id=document_id,
