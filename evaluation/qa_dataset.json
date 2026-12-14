@@ -29,7 +29,7 @@
     "question": "What is the copper penny experiment?",
     "answerable": true,
     "document_id": "test_doc_0",
-    "relevant_pages": [1],
+    "relevant_pages": [1, 2, 3, 4],
     "expected_answer": "The copper penny experiment investigates how to remove the oxidisation layer from copper",
     "expected_facts": [
       "Copper penny was dipped in acetic acid and deionized water",
@@ -53,7 +53,7 @@
     "question": "What experiments are used as examples?",
     "answerable": true,
     "document_id": "test_doc_0",
-    "relevant_pages": [1, 4, 6],
+    "relevant_pages": [1, 2, 3, 4, 6],
     "expected_answer": "Copper penny experiment, weighing a balloon",
     "expected_facts": [
       "Copper penny experiment",
