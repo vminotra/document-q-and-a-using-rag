@@ -6,6 +6,22 @@ db_path = CHROMA_PERSIST_DIRECTORY
 client = chromadb.PersistentClient(path=db_path)
 
 
+def get_collection(collection_name):
+
+    collection = client.get_collection(name=collection_name)
+    return collection
+
+
+def delete_collection(collection_name):
+
+    try:
+        client.delete_collection(name=collection_name)
+        print(f"Deleted existing collection: {collection_name}")
+
+    except chromadb.errors.NotFoundError:
+        print(f"Collection does not exist: {collection_name}")
+
+
 def get_or_create_collection(collection_name, metadata_dict):
 
     # Create fresh collection or get existing collection
@@ -19,28 +35,16 @@ def get_or_create_collection(collection_name, metadata_dict):
 def reset_collection(collection_name, metadata_dict=None):
     try:
         client.delete_collection(name=collection_name)
-        print("Deleted existing collection")
-    except Exception:
-        pass  # Collection didn't exist, that's fine
+        print(f"Deleted existing collection: {collection_name}")
 
-    return client.create_collection(name=collection_name, metadata=metadata_dict)
+    except chromadb.errors.NotFoundError:
+        print(f"Collection does not exist: {collection_name}")
 
+    return client.create_collection(
+        name=collection_name,
+        metadata=metadata_dict or {"type": "pdf"}
+    )
 
-# def insert_chunks(collection, all_chunks, embeddings_array, chunk_metadata):
-#
-#     # Prepare data for insertion
-#     ids = [f"chunk_{i}" for i in range(len(all_chunks))]
-#
-#     print(f"Inserting {len(all_chunks)} chunks into ChromaDB...")
-#
-#     collection.add(
-#         ids=ids,
-#         embeddings=embeddings_array.tolist(),
-#         documents=all_chunks,
-#         metadatas=chunk_metadata
-#     )
-#
-#     print(f"✓ Collection contains {collection.count()} chunks")
 
 def insert_chunks(
     collection,
