@@ -5,11 +5,11 @@ from app.ingestion.chunk_adapter import chunk_pdf_pages
 from app.ingestion.embed import generate_chunk_embeddings
 
 
-def ingest_document(pdf_path, document_id, collection):
+def ingest_document(pdf_path, document_id, collection, strategy="fixed_token"):
 
     document_name = Path(pdf_path).name
     pdf_text = extract_pdf_text(pdf_path)
-    pdf_chunks = chunk_pdf_pages(pdf_text["pages"])
+    pdf_chunks = chunk_pdf_pages(pdf_text["pages"], strategy)
 
     if not pdf_chunks:
         raise ValueError("No text chunks were extracted from the PDF.")

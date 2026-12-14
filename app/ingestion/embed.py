@@ -28,9 +28,9 @@ def get_float_embeddings(response):
     return embeddings
 
 
-def generate_chunk_embeddings(all_chunks, batch_size=15, wait_time=15):
+def generate_chunk_embeddings(all_chunks, batch_size=15, wait_time=15, chunking_strategy="fixed token"):
 
-    print("Generating embeddings for fixed token chunks...")
+    print(f"Generating embeddings for {chunking_strategy} chunks...")
     print(f"Total chunks: {len(all_chunks)}")
     print(f"Batch size: {batch_size}")
 
