@@ -1,4 +1,3 @@
-
 from app.retrieval.retriever import retrieve_relevant_chunks
 
 from evaluation.dataset_loader import load_qa_dataset
@@ -8,46 +7,50 @@ from evaluation.retrieval_metrics import (
     recall_at_k,
 )
 
+from app.retrieval.retrieval_diversifier import (
+    diversify_retrieved_chunks
+)
 
-def evaluate_retrieval(dataset_path, collection, k=5):
-    """
-    Evaluate retrieval performance using a QA evaluation dataset.
 
-    Unanswerable questions are excluded from Precision@K
-    and Recall@K calculations.
-    """
+def evaluate_retrieval(dataset_path, collection, k=5, diversify=False, retrieval_multiplier=2):
 
     if type(k) is not int or k <= 0:
         raise ValueError("K must be a positive integer.")
 
-    dataset = load_qa_dataset(dataset_path)
+    if type(retrieval_multiplier) is not int or retrieval_multiplier <= 0:
+        raise ValueError("Retrieval multiplier must be a positive integer.")
 
+    dataset = load_qa_dataset(dataset_path)
     per_question_results = []
 
-    for item in dataset:
+    retrieval_k = k * retrieval_multiplier if diversify else k
 
-        # Skip questions that cannot be answered
-        # using the indexed document.
+    for item in dataset:
         if not item["answerable"]:
             continue
 
         retrieved_chunks = retrieve_relevant_chunks(
             collection=collection,
             query=item["question"],
-            top_k=k,
+            top_k=retrieval_k,
             document_id_list=[item["document_id"]],
         )
+
+        if diversify:
+            retrieved_chunks = diversify_retrieved_chunks(
+                retrieved_chunks=retrieved_chunks,
+                top_k=k
+            )
 
         precision = precision_at_k(
             retrieved_chunks=retrieved_chunks,
             relevant_pages=item["relevant_pages"],
-            k=k,
+            k=k
         )
-
         recall = recall_at_k(
             retrieved_chunks=retrieved_chunks,
             relevant_pages=item["relevant_pages"],
-            k=k,
+            k=k
         )
 
         retrieved_pages = [
@@ -82,6 +85,8 @@ def evaluate_retrieval(dataset_path, collection, k=5):
 
     return {
         "k": k,
+        "diversify": diversify,
+        "retrieval_k": retrieval_k,
         "evaluated_questions": evaluated_count,
         "skipped_unanswerable_questions": sum(
             not item["answerable"] for item in dataset

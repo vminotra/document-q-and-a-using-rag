@@ -1,7 +1,44 @@
-
 import pytest
-
+from unittest.mock import patch
 from evaluation import retrieval_evaluator
+from evaluation.retrieval_evaluator import evaluate_retrieval
+
+
+def create_dataset():
+    return [
+        {
+            "id": "Q001",
+            "question": "How is scientific research shared?",
+            "document_id": "test_doc_0",
+            "answerable": True,
+            "relevant_pages": [1, 2],
+            "expected_answer": "Through research papers.",
+            "expected_facts": ["Research papers"]
+        },
+        {
+            "id": "Q002",
+            "question": "What is the capital of Canada?",
+            "document_id": "test_doc_0",
+            "answerable": False,
+            "relevant_pages": [],
+            "expected_answer": None,
+            "expected_facts": []
+        }
+    ]
+
+
+def create_chunks(count):
+    return [
+        {
+            "chunk_id": f"chunk_{i}",
+            "text": f"Chunk content {i}",
+            "metadata": {
+                "page_number": i + 1
+            },
+            "distance": 1.0 + i
+        }
+        for i in range(count)
+    ]
 
 
 @pytest.fixture
@@ -298,3 +335,134 @@ def test_evaluate_retrieval_all_questions_unanswerable(
     assert result["average_precision_at_k"] is None
     assert result["average_recall_at_k"] is None
     assert result["per_question_results"] == []
+
+
+
+@patch("evaluation.retrieval_evaluator.diversify_retrieved_chunks")
+@patch("evaluation.retrieval_evaluator.recall_at_k")
+@patch("evaluation.retrieval_evaluator.precision_at_k")
+@patch("evaluation.retrieval_evaluator.retrieve_relevant_chunks")
+@patch("evaluation.retrieval_evaluator.load_qa_dataset")
+def test_evaluate_retrieval_without_diversification(
+    mock_loader,
+    mock_retriever,
+    mock_precision,
+    mock_recall,
+    mock_diversifier
+):
+    mock_loader.return_value = create_dataset()
+    mock_retriever.return_value = create_chunks(5)
+    mock_precision.return_value = 0.5
+    mock_recall.return_value = 1.0
+
+    result = evaluate_retrieval(
+        dataset_path="dummy.json",
+        collection="dummy_collection",
+        k=5,
+        diversify=False
+    )
+
+    mock_retriever.assert_called_once()
+    assert mock_retriever.call_args.kwargs["top_k"] == 5
+
+    mock_diversifier.assert_not_called()
+
+    assert result["diversify"] is False
+    assert result["retrieval_k"] == 5
+    assert result["evaluated_questions"] == 1
+    assert result["skipped_unanswerable_questions"] == 1
+
+
+@patch("evaluation.retrieval_evaluator.diversify_retrieved_chunks")
+@patch("evaluation.retrieval_evaluator.recall_at_k")
+@patch("evaluation.retrieval_evaluator.precision_at_k")
+@patch("evaluation.retrieval_evaluator.retrieve_relevant_chunks")
+@patch("evaluation.retrieval_evaluator.load_qa_dataset")
+def test_evaluate_retrieval_with_diversification(
+    mock_loader,
+    mock_retriever,
+    mock_precision,
+    mock_recall,
+    mock_diversifier
+):
+    mock_loader.return_value = create_dataset()
+
+    retrieved_chunks = create_chunks(10)
+    diversified_chunks = create_chunks(5)
+
+    mock_retriever.return_value = retrieved_chunks
+    mock_diversifier.return_value = diversified_chunks
+
+    mock_precision.return_value = 0.8
+    mock_recall.return_value = 1.0
+
+    result = evaluate_retrieval(
+        dataset_path="dummy.json",
+        collection="dummy_collection",
+        k=5,
+        diversify=True,
+        retrieval_multiplier=2
+    )
+
+    mock_retriever.assert_called_once()
+    assert mock_retriever.call_args.kwargs["top_k"] == 10
+
+    mock_diversifier.assert_called_once_with(
+        retrieved_chunks=retrieved_chunks,
+        top_k=5
+    )
+
+    assert result["diversify"] is True
+    assert result["retrieval_k"] == 10
+    assert result["per_question_results"][0]["precision_at_k"] == 0.8
+    assert result["per_question_results"][0]["recall_at_k"] == 1.0
+
+
+@patch("evaluation.retrieval_evaluator.diversify_retrieved_chunks")
+@patch("evaluation.retrieval_evaluator.recall_at_k")
+@patch("evaluation.retrieval_evaluator.precision_at_k")
+@patch("evaluation.retrieval_evaluator.retrieve_relevant_chunks")
+@patch("evaluation.retrieval_evaluator.load_qa_dataset")
+def test_metrics_use_diversified_chunks(
+    mock_loader,
+    mock_retriever,
+    mock_precision,
+    mock_recall,
+    mock_diversifier
+):
+    mock_loader.return_value = create_dataset()
+
+    retrieved_chunks = create_chunks(10)
+    diversified_chunks = create_chunks(5)
+
+    mock_retriever.return_value = retrieved_chunks
+    mock_diversifier.return_value = diversified_chunks
+
+    evaluate_retrieval(
+        dataset_path="dummy.json",
+        collection="dummy_collection",
+        k=5,
+        diversify=True
+    )
+
+    mock_precision.assert_called_once_with(
+        retrieved_chunks=diversified_chunks, relevant_pages=[1, 2], k=5
+    )
+
+    mock_recall.assert_called_once_with(
+        retrieved_chunks=diversified_chunks, relevant_pages=[1, 2], k=5
+    )
+
+
+@pytest.mark.parametrize("multiplier", [0, -1, 1.5, True, "2"])
+def test_evaluate_retrieval_rejects_invalid_multiplier(multiplier):
+
+    with pytest.raises(ValueError):
+        evaluate_retrieval(
+            dataset_path="dummy.json",
+            collection="dummy_collection",
+            k=5,
+            diversify=True,
+            retrieval_multiplier=multiplier
+        )
+
