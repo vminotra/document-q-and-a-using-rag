@@ -1,6 +1,7 @@
-
 import pytest
-
+import chromadb
+from unittest.mock import patch
+from app.database.chroma_db_ops import reset_collection, get_or_create_collection, get_collection, delete_collection
 from app.database.document_management import (
     list_indexed_documents,
     get_document_stats,
@@ -9,54 +10,60 @@ from app.database.document_management import (
 
 
 @pytest.fixture
-def populated_collection(chroma_collection):
+def test_data_set():
 
-    chroma_collection.upsert(
-        ids=[
-            "nokia_5g_chunk_0",
-            "nokia_5g_chunk_1",
-            "nokia_5g_chunk_2",
-            "nokia_4g_chunk_0"
-        ],
-        documents=[
-            "5G network architecture",
-            "Network function registration",
-            "5G service-based architecture",
-            "4G network architecture"
-        ],
-        embeddings=[
-            [0.1, 0.2, 0.3],
-            [0.2, 0.3, 0.4],
-            [0.3, 0.4, 0.5],
-            [0.5, 0.6, 0.7]
-        ],
-        metadatas=[
-            {
-                "document_id": "nokia_5g",
-                "document_name": "5G_Core.pdf",
-                "page_number": 1,
-                "strategy": "fixed_token"
-            },
-            {
-                "document_id": "nokia_5g",
-                "document_name": "5G_Core.pdf",
-                "page_number": 2,
-                "strategy": "fixed_token"
-            },
-            {
-                "document_id": "nokia_5g",
-                "document_name": "5G_Core.pdf",
-                "page_number": 2,
-                "strategy": "sentence"
-            },
-            {
-                "document_id": "nokia_4g",
-                "document_name": "4G_Core.pdf",
-                "page_number": 1,
-                "strategy": "fixed_token"
-            }
-        ]
-    )
+    return {
+            "ids": [
+                "nokia_5g_chunk_0",
+                "nokia_5g_chunk_1",
+                "nokia_5g_chunk_2",
+                "nokia_4g_chunk_0"
+            ],
+            "documents": [
+                "5G network architecture",
+                "Network function registration",
+                "5G service-based architecture",
+                "4G network architecture"
+            ],
+            "embeddings": [
+                [0.1, 0.2, 0.3],
+                [0.2, 0.3, 0.4],
+                [0.3, 0.4, 0.5],
+                [0.5, 0.6, 0.7]
+            ],
+            "metadatas": [
+                {
+                    "document_id": "nokia_5g",
+                    "document_name": "5G_Core.pdf",
+                    "page_number": 1,
+                    "strategy": "fixed_token"
+                },
+                {
+                    "document_id": "nokia_5g",
+                    "document_name": "5G_Core.pdf",
+                    "page_number": 2,
+                    "strategy": "fixed_token"
+                },
+                {
+                    "document_id": "nokia_5g",
+                    "document_name": "5G_Core.pdf",
+                    "page_number": 2,
+                    "strategy": "sentence"
+                },
+                {
+                    "document_id": "nokia_4g",
+                    "document_name": "4G_Core.pdf",
+                    "page_number": 1,
+                    "strategy": "fixed_token"
+                }
+            ]
+    }
+
+
+@pytest.fixture
+def populated_collection(chroma_collection, test_data_set):
+
+    chroma_collection.upsert(**test_data_set)
 
     return chroma_collection
 
@@ -139,3 +146,39 @@ def test_delete_nonexistent_document(populated_collection):
 
     assert result["deleted"] is False
     assert result["deleted_chunks"] == 0
+
+
+def test_reset_collection(test_data_set):
+
+    collection = get_or_create_collection(collection_name="test-collection-1", metadata_dict=None)
+    collection.upsert(**test_data_set)
+    results = collection.count()
+    assert results == 4
+
+    collection = reset_collection(collection_name="test-collection-1", metadata_dict={"type": "pdf"})
+    results = collection.count()
+    assert results == 0
+    assert collection.metadata == {"type": "pdf"}
+
+
+def test_reset_nonexistent_collection():
+
+    delete_collection(collection_name="test-collection-for-nonexistent-reset")
+    with pytest.raises(chromadb.errors.NotFoundError):
+        get_collection(collection_name="test-collection-for-nonexistent-reset")
+
+    collection = reset_collection(collection_name="test-collection-for-nonexistent-reset")
+    results = collection.count()
+    assert results == 0
+    delete_collection(collection_name="test-collection-for-nonexistent-reset")
+
+
+def test_reset_collection_propagates_unexpected_error():
+    with patch(
+            "app.database.chroma_db_ops.client.delete_collection",
+            side_effect=RuntimeError("Unexpected database error")
+    ):
+        with pytest.raises(RuntimeError, match="Unexpected database error"):
+            reset_collection(
+                collection_name="test-collection-error"
+            )
