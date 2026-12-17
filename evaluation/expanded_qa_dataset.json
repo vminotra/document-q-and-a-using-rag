@@ -1,0 +1,501 @@
+[
+  {
+    "id": "Q001",
+    "question": "What is the scientific method?",
+    "answerable": true,
+    "document_id": "scientific_method",
+    "relevant_pages": [1, 2, 3, 4],
+    "expected_answer": "The scientific method is the process by which science is carried out. Empirical method for acquiring knowledge through careful observation, rigorous skepticism, hypothesis testing and experimental validation.",
+    "expected_facts": [
+      "process by which science is carried out",
+      "empirical method which includes skepticism, experimental validation.",
+      "making conjectures, predicting logical consequences",
+      "iterative, cyclical process"
+    ]
+  },
+  {
+    "id": "Q002",
+    "question": "What is a hypothesis?",
+    "answerable": true,
+    "document_id": "scientific_method",
+    "relevant_pages": [5, 6],
+    "expected_answer": "A hypothesis is a suggested explanation of a phenomenon, or alternately a reasoned proposal suggesting a possible correlation between or among a set of phenomena.",
+    "expected_facts": [
+      "Suggested explanation of a phenomenon",
+      "A reasoned proposal suggesting correlation between phenomena",
+      "It might predict the outcome of an experiment in a laboratory setting or the observation of a phenomenon in nature. The prediction can also be statistical and deal only with probabilities.",
+      "It is essential that the outcome of testing such a prediction be currently unknown."
+    ]
+  },
+  {
+    "id": "Q003",
+    "question": "What role do experiments play in testing scientific hypotheses?",
+    "answerable": true,
+    "document_id": "scientific_method",
+    "relevant_pages": [7],
+    "expected_answer": "Experiments test predictions derived from hypotheses and help determine whether the hypotheses are supported.",
+    "expected_facts": [
+      "Testing predictions from hypotheses",
+      "Confirm or contradict a hypothesis"
+    ]
+  },
+  {
+    "id": "Q004",
+    "question": "What are the methods of inquiry?",
+    "answerable": true,
+    "document_id": "scientific_method",
+    "relevant_pages": [14, 15],
+    "expected_answer": "There are 3 methods of inquiry, Hypothetico-deductive model, inductive method and mathematical modelling",
+    "expected_facts": [
+      "Hypothetico-model or hypothesis testing model forms a hypothesis, tests it via experimentation and draws conclusions",
+      "Inductive method or inductivist approach, it is not clear what the results of the proposed experiments will be and knowledge arises when data is collected",
+      "Mathematical modelling , or allochthonous reasoning, typically is the formulation of a hypothesis followed by building mathematical constructs that can be tested in place of conducting physical laboratory experiments."
+    ]
+  },
+  {
+    "id": "Q005",
+    "question": "What is chemistry?",
+    "answerable": true,
+    "document_id": "chemistry",
+    "relevant_pages": [1, 12],
+    "expected_answer": "Chemistry is the scientific study of the properties and behaviour of matter. It consists of understanding substances, their structures, properties and the reactions that change them into other substances",
+    "expected_facts": [
+      "Scientific study of the properties and behaviour of matter",
+      "the science of substances: their structure, their properties, and the reactions that change them into other substances"
+    ]
+  },
+  {
+    "id": "Q006",
+    "question": "What is a phase? Give a few examples.",
+    "answerable": true,
+    "document_id": "chemistry",
+    "relevant_pages": [5, 6],
+    "expected_answer": "A set of states of a chemical system that have similar bulk structural properties over a range of conditions is called a phase.",
+    "expected_facts": [
+      "Set of state of a chemical system",
+      "Similar bulk properties",
+      "Dependent on a range of conditions like temperature or pressure",
+      "Most common examples are solids, liquids, gases",
+      "Less common examples are bose einstein condensate, plasmas, fermionic condensates, paramagnetic and ferromagnetic phases of magnetic materials"
+    ]
+  },
+  {
+    "id": "Q007",
+    "question": "What distinguishes a chemical mixture from a chemical compound?",
+    "answerable": true,
+    "document_id": "chemistry",
+    "relevant_pages": [4, 5],
+    "expected_answer": "A mixture combines substances physically, while a compound consists of elements chemically combined in defined proportions.",
+    "expected_facts": [
+      "A compound is a pure chemical substance composed of more than one element. The properties of a compound bear little similarity to those of its elements.",
+      "A collection of substances is called a mixture. Examples of mixtures are air and alloys ."
+    ]
+  },
+  {
+    "id": "Q008",
+    "question": "What does analytical chemistry investigate?",
+    "answerable": true,
+    "document_id": "chemistry",
+    "relevant_pages": [15],
+    "expected_answer": "The chemical composition and structure of material samples.",
+    "expected_facts": [
+      "Analytical chemistry is the analysis of material samples to gain an understanding of their chemical composition and structure .",
+      "Analytical chemistry incorporates standardized experimental methods in chemistry. These methods may be used in all subdisciplines of chemistry, excluding purely theoretical chemistry"
+    ]
+  },
+  {
+    "id": "Q009",
+    "question": "What aspects of living organisms does biology investigate?",
+    "answerable": true,
+    "document_id": "biology",
+    "relevant_pages": [1],
+    "expected_answer": "Their structure, function, growth, origin, evolution, and distribution.",
+    "expected_facts": [
+      "Their structure, function, growth, origin, evolution, and distribution."
+    ]
+  },
+  {
+    "id": "Q010",
+    "question": "What is the focus of molecular biology?",
+    "answerable": true,
+    "document_id": "biology",
+    "relevant_pages": [3],
+    "expected_answer": "The molecular basis of biological activity, particularly nucleic acids such as DNA and RNA, and proteins.",
+    "expected_facts": [
+      "Molecular biology is the branch of biology that seeks to understand the molecular basis of biological activity in and between cells.",
+      "It is centered largely on the study of nucleic acids (such as DNA and RNA )and proteins .",
+      "It examines the structure, function, and interactions of these macromolecules as they orchestrate processes such as replication , transcription , translation , protein synthesis , and complex biomolecular interactions."
+    ]
+  },
+  {
+    "id": "Q011",
+    "question": "What topics are studied in cell biology?",
+    "answerable": true,
+    "document_id": "biology",
+    "relevant_pages": [3],
+    "expected_answer": "Cell structure, function, behaviour, genetics, communication, organization, and the cell life cycle.",
+    "expected_facts": [
+      "Cell biology is the branch of biology that studies the structure, function, and behaviour of cells .",
+      "It includes the study of the genetics of a cell and proteins controlling the release of genetic material from the nucleus to the cytoplasm, communication within and between cells, the organization of subcellular components, and the cycle of cell birth and death."
+    ]
+  },
+  {
+    "id": "Q012",
+    "question": "What is the purpose of conservation biology?",
+    "answerable": true,
+    "document_id": "biology",
+    "relevant_pages": [5],
+    "expected_answer": "To protect biodiversity, species, habitats, and ecosystems and understand factors affecting their maintenance, loss, and restoration.",
+    "expected_facts": [
+      "Conservation biology is the study of the conservation of Earth's biodiversity",
+      "Aims to protect species , their habitats , and ecosystems from excessive rates of extinction and the erosion of biotic interactions"
+    ]
+  },
+  {
+    "id": "Q013",
+    "question": "What is the distinction between classical physics and modern physics?",
+    "answerable": true,
+    "document_id": "physics",
+    "relevant_pages": [4, 5, 6, 7],
+    "expected_answer": "Classical physics describes many macroscopic phenomena using pre-20th-century theories; modern physics includes developments such as relativity and quantum mechanics.",
+    "expected_facts": [
+      "By the end of the 19th century, theories of thermodynamics, mechanics , and electromagnetics matched a wide variety of observations. Taken together these theories became the basis for what would later be called classical physics .",
+      "Modern physics began in the early 20th century with the work of Max Planck in quantum theory and Albert Einstein 's theory of relativity.",
+      "the topics of physics have come to be divided into \"classical physics\" and \"modern physics\", with the latter category including effects related to quantum mechanics and relativity.",
+      "Classical physics is generally concerned with matter and energy on the normal scale of observation",
+      "modern physics is concerned with the behavior of matter and energy under extreme conditions or on a very large or very small scale"
+
+    ]
+  },
+  {
+    "id": "Q014",
+    "question": "What are the major branches of physics discussed in the article?",
+    "answerable": true,
+    "document_id": "physics",
+    "relevant_pages": [11, 12],
+    "expected_answer": "Nuclear and particle physics, atomic, molecular and optical physics, condensed matter physics, applied physics and astrophysics.",
+    "expected_facts": [
+      "Nuclear and particle physics",
+      "Atomic,molecular,and optical physics",
+      "Condensed matter physics",
+      "Astrophysics",
+      "Applied physics"
+    ]
+  },
+  {
+    "id": "Q015",
+    "question": "Why is physics sometimes described as the fundamental science?",
+    "answerable": true,
+    "document_id": "physics",
+    "relevant_pages": [16],
+    "expected_answer": "Other natural sciences, including chemistry, biology, astronomy, and geology, are constrained by physical laws.",
+    "expected_facts": [
+      "Physics is also called \"the fundamental science\" because all branches of natural science including chemistry, astronomy, geology, and biology are constrained by laws of physics."
+    ]
+  },
+  {
+    "id": "Q016",
+    "question": "How does applied physics differ from engineering?",
+    "answerable": true,
+    "document_id": "physics",
+    "relevant_pages": [16],
+    "expected_answer": "Applied physics uses physics research to solve practical problems or develop technologies, without necessarily designing a specific product or system.",
+    "expected_facts": [
+      "An applied physics curriculum usually contains a few classes in an applied discipline, like geology or electrical engineering.",
+      "It usually differs from engineering in that an applied physicist may not be designing something in particular, but rather is using physics or conducting physics research with the aim of developing new technologies or solving a problem."
+    ]
+  },
+  {
+    "id": "Q017",
+    "question": "What distinguishes a scientific law from an ordinary factual observation?",
+    "answerable": true,
+    "document_id": "scientific_law",
+    "relevant_pages": [1],
+    "expected_answer": "A scientific law describes a general relationship or regularity under specified conditions; an isolated specific fact is insufficient.",
+    "expected_facts": [
+      "Calling a law a fact is ambiguous , an overstatement , or an equivocation .",
+      "Laws are based on repeated experiments or observations",
+      "Factual statements are too specific to be qualify as laws"
+    ]
+  },
+  {
+    "id": "Q018",
+    "question": "Under what conditions does a scientific law apply to a physical system?",
+    "answerable": true,
+    "document_id": "scientific_law",
+    "relevant_pages": [1],
+    "expected_answer": "Under repeated or defined conditions, describing a relationship involving elements of the system.",
+    "expected_facts": [
+      "A scientific law always applies to a physical system under repeated conditions, and it implies that there isa causal relationship involving the elements of the system."
+    ]
+  },
+  {
+    "id": "Q019",
+    "question": "How are mathematical symmetries related to scientific laws?",
+    "answerable": true,
+    "document_id": "scientific_law",
+    "relevant_pages": [3, 4],
+    "expected_answer": "Mathematical symmetries can give rise to conservation laws and help explain physical laws.",
+    "expected_facts": [
+      "Many fundamental physical laws are mathematical consequences of various symmetries of space, time, or other aspects of nature.",
+      "One strategy in the search for the most fundamental laws of nature is to search for the most general mathematical symmetry group that can be applied to the fundamental interactions."
+    ]
+  },
+  {
+    "id": "Q020",
+    "question": "How do scientific laws differ in their application between natural and social sciences?",
+    "answerable": true,
+    "document_id": "scientific_law",
+    "relevant_pages": [1, 3],
+    "expected_answer": "Natural science laws often describe physical regularities, while social science laws may describe general trends or expected behaviours rather than absolutes.",
+    "expected_facts": [
+      "Social sciences such as economics have also attempted to formulate scientific laws, though these generally have much less predictive power.",
+      "Social science laws may describe general trends or expected behaviors rather than being absolutes.",
+      "In natural science, impossibility assertions come to be widely accepted as overwhelmingly probable rather than considered proved to the point of being unchallengeable."
+    ]
+  },
+  {
+    "id": "Q021",
+    "question": "What are the major areas of mathematics discussed in the article?",
+    "answerable": true,
+    "document_id": "mathematics",
+    "relevant_pages": [1, 2, 3, 4, 5, 6, 7, 8],
+    "expected_answer": "Number theory, geometry, algebra, calculus and analysis, discrete mathematics, mathematical logic and set theory, and computational mathematics.",
+    "expected_facts": [
+      "There are many areas of mathematics, including number theory (the study of integers and their properties), algebra (the study of operations and the structures they form), geometry (the study of shapes and spaces that contain them), analysis (the quantitative study of approximation and convergence),and set theory (presently used as a foundation for all mathematics)."
+    ]
+  },
+  {
+    "id": "Q022",
+    "question": "What is the difference between pure mathematics and applied mathematics?",
+    "answerable": true,
+    "document_id": "mathematics",
+    "relevant_pages": [12, 13, 14],
+    "expected_answer": "Pure mathematics investigates mathematical concepts for their own sake, while applied mathematics uses mathematical methods to address problems in other fields.",
+    "expected_facts": [
+      "The distinction between developing mathematics for its own sake or for its applications was rather fluid: natural numbers and arithmetic were introduced for the need of counting,and geometry was motivated by surveying, architecture, and astronomy, but both subjects quickly stood on their own.",
+      "In the 19th century, mathematicians such as Karl Weierstrass and Richard Dedekind increasingly focused their research on internal problems, that is, pure mathematics. This led to mathematics splitting into pure mathematics and applied mathematics , the latter often considered as having a lower value among mathematical purists. However, the lines between the two are frequently blurred."
+    ]
+  },
+  {
+    "id": "Q023",
+    "question": "What is meant by the unreasonable effectiveness of mathematics?",
+    "answerable": true,
+    "document_id": "mathematics",
+    "relevant_pages": [13, 14],
+    "expected_answer": "Mathematical theories often find useful applications beyond the subjects for which they were originally developed.",
+    "expected_facts": [
+      "The unreasonable effectiveness of mathematics is a phenomenon that was named and first made explicit by physicist Eugene Wigner .",
+      "It is the fact that many mathematical theories (even the \"purest\") have applications outside their initial object.",
+      "These applications may be completely outside their initial area of mathematics, and may concern physical phenomena that were completely unknown when the mathematical theory was introduced"
+    ]
+  },
+  {
+    "id": "Q024",
+    "question": "How is mathematics related to other sciences",
+    "answerable": true,
+    "document_id": "mathematics",
+    "relevant_pages": [12],
+    "expected_answer": "Mathematics is used in most sciences for modeling phenomena, which then allows predictions to be made from experimental laws.",
+    "expected_facts": [
+      "Mathematics is used in most sciences for modeling phenomena, which then allows predictions to be made from experimental laws."
+    ]
+  },
+  {
+    "id": "Q025",
+    "question": "What are the major schools of thought in psychology?",
+    "answerable": true,
+    "document_id": "psychology",
+    "relevant_pages": [10, 11, 12, 13, 14, 15, 16],
+    "expected_answer": "Behaviourist, cognitive, social, psychoanalytic, existential-humanistic, comparative and evolutionary, and neuropsychological approaches.",
+    "expected_facts": [
+      "Neuropsychology is classified under the broader category of neurosciences or biological psychology —fields that examine how the brain, nervous system, endocrine system, and genetic factors influence psychological processes.",
+      "Comparative psychology (in some languages called zoopsychology ) studies behavior and mental processes across different species.",
+      "A tenet of behavioral research is that a large part of both human and other animal behavior is learned and that the mechanisms involved in learning apply to both humans and non-human animals.",
+      "Cognitive psychology involves the study of mental processes , including perception , attention , language comprehension and production, memory , and problem solving.",
+      "Social psychology is concerned with how behaviors , thoughts , feelings , and the social environment influence human interactions.",
+      "Psychoanalysis is a collection of theories and therapeutic techniques intended to analyze the unconscious mind and its impact on everyday life.",
+      "Humanistic psychology , which has been influenced by existentialism and phenomenology, stresses free will and self-actualization .",
+      "Evolutionary psychology approaches thought and behavior from a modern evolutionary perspective. This perspective suggests that psychological adaptations evolved to solve recurrent problems in human ancestral environments."
+    ]
+  },
+  {
+    "id": "Q026",
+    "question": "How does cognitive psychology differ from behaviourist psychology?",
+    "answerable": true,
+    "document_id": "psychology",
+    "relevant_pages": [11, 12, 13],
+    "expected_answer": "Cognitive psychology focuses on mental processes, while behaviourism emphasizes observable behaviour and learning.",
+    "expected_facts": [
+      "A tenet of behavioral research is that a large part of both human and other animal behavior is learned and that the mechanisms involved in learning apply to both humans and non-human animals.",
+      "Cognitive psychology involves the study of mental processes , including perception , attention , language comprehension and production, memory , and problem solving."
+    ]
+  },
+  {
+    "id": "Q027",
+    "question": "What research methods are used in psychological research?",
+    "answerable": true,
+    "document_id": "psychology",
+    "relevant_pages": [25, 26, 27, 28],
+    "expected_answer": "Controlled experiments, observational or other studies, brain observation or manipulation, computer simulations, animal studies, and qualitative research.",
+    "expected_facts": [
+      "Quantitative psychological research lends itself to statistical hypothesis testing.",
+      "Controlled experiments - A true experiment with random assignment of research participants (sometimes called subjects) to rival conditions allows researchers to make strong inferences about causal relationships.",
+      "Surveys are used in psychology for the purpose of measuring attitudes and traits , monitoring changes in mood , and checking the validity of experimental manipulations (checking research participants' perception of the condition they were assigned to).",
+      "Exploratory data analysis includes a variety of practices that researchers use to reduce a large number of variables to a small number of overarching factors.",
+      "A classic and popular tool for relating mental and neural activity is the electroencephalogram (EEG).",
+      "Qualitative research is often designed to answer questions about individuals' thoughts, feelings, and behaviors.",
+      "Program evaluation",
+      "Animal experiments aid in investigating many aspects of human psychology, including perception, emotion, learning,memory, and thought.",
+      "Computational modeling is a tool used in mathematical psychology and cognitive psychology to simulate behavior."
+    ]
+  },
+  {
+    "id": "Q028",
+    "question": "What topics are examined in psychology beyond observable behaviour?",
+    "answerable": true,
+    "document_id": "psychology",
+    "relevant_pages": [1, 11, 18, 19],
+    "expected_answer": "Personality, unconscious processes, motivation, development, and the interaction of genes and environment.",
+    "expected_facts": [
+      "Psychology is the scientific study of the mind and behavior. Its subject matter includes the behavior of humans and nonhumans, both conscious and unconscious phenomena, and mental processes such as thoughts , feelings , and motives .",
+      "Neuropsychology is classified under the broader category of neurosciences or biological psychology —fields that examine how the brain, nervous system, endocrine system, and genetic factors influence psychological processes.",
+      "All researched psychological traits are influenced by both genes and environment, to varying degrees.",
+      "Personality psychology is concerned with enduring patterns of behavior, thought, and emotion. Theories of personality vary across different psychological schools of thought.",
+      "Developmental psychology is the scientific study of how and why the thought processes, emotions, and behaviors of humans change over the course of their lives."
+    ]
+  },
+  {
+    "id": "Q029",
+    "question": "What are the four core branches of philosophy identified in the article?",
+    "answerable": true,
+    "document_id": "philosophy",
+    "relevant_pages": [1, 7, 8, 9, 10],
+    "expected_answer": "Epistemology, ethics, logic, and metaphysics.",
+    "expected_facts": [
+      "Major branches of philosophy are epistemology , ethics , logic , and metaphysics .",
+      "Epistemology studies what knowledge is and how to acquire it. Ethics investigates moral principles and what constitutes right conduct.",
+      "Logic is the study of correct reasoning and explores how good arguments can be distinguished from bad ones.",
+      "Metaphysics examines the most general features of reality , existence, objects , and properties .",
+      "Ethics, also known as moral philosophy, studies what constitutes right conduct ."
+    ]
+  },
+  {
+    "id": "Q030",
+    "question": "What kinds of questions does epistemology investigate?",
+    "answerable": true,
+    "document_id": "philosophy",
+    "relevant_pages": [1, 7],
+    "expected_answer": "Questions concerning knowledge, its nature, sources, justification, and limits.",
+    "expected_facts": [
+      "Epistemology studies what knowledge is and how to acquire it.",
+      "Epistemology is the branch of philosophy that studies knowledge. It is also known as the theory of knowledge and aims to understand what knowledge is, how it arises, what its limits are, and what value it has.",
+      "It further examines the nature of truth , belief , justification , and rationality .",
+      "Epistemology is primarily interested in declarative knowledge or knowledge of facts",
+      "Another area in epistemology asks how people acquire knowledge. Often-discussed sources of knowledge are perception , introspection , memory , inference , and testimony .",
+      "Some of the questions addressed by epistemologists include \"By what method(s) can one acquire knowledge?\"; \"How is truth established?\"; and \"Can we prove causal relations?\""
+    ]
+  },
+  {
+    "id": "Q031",
+    "question": "How does philosophy use conceptual analysis to examine ideas?",
+    "answerable": true,
+    "document_id": "philosophy",
+    "relevant_pages": [3],
+    "expected_answer": "It clarifies concepts by investigating the conditions under which they apply.",
+    "expected_facts": [
+      "According to one view, philosophy is conceptual analysis , which involves finding the necessary and sufficient conditions for the application of concepts"
+    ]
+  },
+  {
+    "id": "Q032",
+    "question": "What four questions did Immanuel Kant identify as central to philosophy?",
+    "answerable": true,
+    "document_id": "philosophy",
+    "relevant_pages": [3],
+    "expected_answer": "What can I know? What should I do? What may I hope? What is the human being?",
+    "expected_facts": [
+      "Some definitions characterize philosophy in relation to its method, like pure reasoning. Others focus on its topic; for example, as the study of the biggest patterns of the world as a whole or as the attempt to answer the big questions. [ 21 ] Such an approach is pursued by Immanuel Kant , who holds that the task of philosophy is united by four questions: \"What can I know?\", \"What should I do?\", \"What may I hope?\",and \"What is the human being?\" "
+    ]
+  },
+  {
+    "id": "Q033",
+    "question": "What is the current population of Canada?",
+    "answerable": false,
+    "document_id": "scientific_method",
+    "relevant_pages": [],
+    "expected_answer": null,
+    "expected_facts": [
+    ]
+  },
+  {
+    "id": "Q034",
+    "question": "What is the annual revenue of Apple Inc.?",
+    "answerable": false,
+    "document_id": "scientific_law",
+    "relevant_pages": [],
+    "expected_answer": null,
+    "expected_facts": [
+    ]
+  },
+  {
+    "id": "Q035",
+    "question": "What is the recommended dosage of vitamin D for adults?",
+    "answerable": false,
+    "document_id": "psychology",
+    "relevant_pages": [],
+    "expected_answer": null,
+    "expected_facts": [
+    ]
+  },
+  {
+    "id": "Q036",
+    "question": "Who won the 2024 UEFA European Football Championship?",
+    "answerable": false,
+    "document_id": "philosophy",
+    "relevant_pages": [],
+    "expected_answer": null,
+    "expected_facts": [
+    ]
+  },
+  {
+    "id": "Q037",
+    "question": "What is the current exchange rate between the Canadian dollar and the US dollar?",
+    "answerable": false,
+    "document_id": "mathematics",
+    "relevant_pages": [],
+    "expected_answer": null,
+    "expected_facts": [
+    ]
+  },
+  {
+    "id": "Q038",
+    "question": "What is the latest model of Apple's iPhone?",
+    "answerable": false,
+    "document_id": "physics",
+    "relevant_pages": [],
+    "expected_answer": null,
+    "expected_facts": [
+    ]
+  },
+  {
+    "id": "Q039",
+    "question": "What was the total global production of crude oil in 2025?",
+    "answerable": false,
+    "document_id": "chemistry",
+    "relevant_pages": [],
+    "expected_answer": null,
+    "expected_facts": [
+    ]
+  },
+  {
+    "id": "Q040",
+    "question": "What is the current market price of Microsoft stock?",
+    "answerable": false,
+    "document_id": "biology",
+    "relevant_pages": [],
+    "expected_answer": null,
+    "expected_facts": [
+    ]
+  }
+]

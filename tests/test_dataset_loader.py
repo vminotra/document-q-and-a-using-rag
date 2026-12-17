@@ -72,9 +72,7 @@ def test_validate_qa_dataset_invalid_answerable_type(valid_dataset):
         validate_qa_dataset(valid_dataset)
 
 
-def test_validate_qa_dataset_unanswerable_with_expected_answer(
-    valid_dataset
-):
+def test_validate_qa_dataset_unanswerable_with_expected_answer(valid_dataset):
     valid_dataset[1]["expected_answer"] = "Ottawa"
 
     with pytest.raises(ValueError, match="expected_answer set to None"):
