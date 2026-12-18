@@ -1,0 +1,163 @@
+from fastapi.testclient import TestClient
+from app.main import app
+from unittest.mock import patch
+
+client = TestClient(app)
+
+
+def test_health_check_returns_200():
+    response = client.get("/health")
+
+    assert response.status_code == 200
+
+
+def test_health_check_returns_healthy_status():
+    response = client.get("/health")
+
+    assert response.json() == {"status": "healthy"}
+
+
+def test_qa_endpoint_returns_generated_answer():
+    mock_result = {
+        "question": "How is scientific research shared?",
+        "answer": "Through writing scientific papers.",
+        "sources": [
+            {
+                "document_id": "scientific_method",
+                "document_name": "scientific_method.pdf",
+                "page_number": 1,
+                "chunk_id": "scientific_method_chunk_0"
+            }
+        ]
+    }
+
+    with patch(
+        "app.main.get_or_create_collection"
+    ) as mock_get_collection, patch(
+        "app.main.answer_question",
+        return_value=mock_result
+    ) as mock_answer_question:
+
+        mock_get_collection.return_value = "mock_collection"
+
+        response = client.post(
+            "/qa",
+            json={
+                "question": "How is scientific research shared?",
+                "collection_name": "research_fixed_token",
+                "document_id_list": ["scientific_method"],
+                "top_k": 5
+            }
+        )
+
+    assert response.status_code == 200
+    assert response.json() == mock_result
+
+    mock_get_collection.assert_called_once_with(
+        "research_fixed_token",
+        {}
+    )
+
+    mock_answer_question.assert_called_once_with(
+        collection="mock_collection",
+        question="How is scientific research shared?",
+        document_id_list=["scientific_method"],
+        top_k=5
+    )
+
+
+def test_qa_endpoint_returns_response_without_sources():
+    mock_result = {
+        "question": "What is an unrelated topic?",
+        "answer": (
+            "The provided documentation does not contain "
+            "enough information to answer the question"
+        ),
+        "sources": []
+    }
+
+    with patch(
+        "app.main.get_or_create_collection",
+        return_value="mock_collection"
+    ), patch(
+        "app.main.answer_question",
+        return_value=mock_result
+    ):
+
+        response = client.post(
+            "/qa",
+            json={
+                "question": "What is an unrelated topic?",
+                "collection_name": "research_fixed_token"
+            }
+        )
+
+    assert response.status_code == 200
+    assert response.json() == mock_result
+    assert response.json()["sources"] == []
+
+
+def test_qa_endpoint_rejects_invalid_question():
+    with patch("app.main.answer_question") as mock_answer_question:
+        response = client.post(
+            "/qa",
+            json={
+                "question": "   ",
+                "collection_name": "research_fixed_token"
+            }
+        )
+
+    assert response.status_code == 422
+    mock_answer_question.assert_not_called()
+
+
+def test_qa_endpoint_rejects_invalid_top_k():
+    with patch("app.main.answer_question") as mock_answer_question:
+        response = client.post(
+            "/qa",
+            json={
+                "question": "What is physics?",
+                "collection_name": "research_fixed_token",
+                "top_k": 0
+            }
+        )
+
+    assert response.status_code == 422
+    mock_answer_question.assert_not_called()
+
+
+def test_qa_endpoint_requires_collection_name():
+    with patch("app.main.answer_question") as mock_answer_question:
+        response = client.post(
+            "/qa",
+            json={
+                "question": "What is physics?"
+            }
+        )
+
+    assert response.status_code == 422
+    mock_answer_question.assert_not_called()
+
+
+def test_qa_endpoint_handles_internal_error():
+    with patch(
+        "app.main.get_or_create_collection",
+        return_value="mock_collection"
+    ), patch(
+        "app.main.answer_question",
+        side_effect=RuntimeError("Cohere API failure")
+    ):
+        response = client.post(
+            "/qa",
+            json={
+                "question": "What is physics?",
+                "collection_name": "research_fixed_token"
+            }
+        )
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": (
+            "An internal error occurred while processing your question."
+        )
+    }
