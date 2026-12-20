@@ -1,8 +1,9 @@
 from app.schemas import QARequest, QAResponse
 from app.generation.qa_service import answer_question
-from app.database.chroma_db_ops import get_or_create_collection
-import logging
+from app.database.chroma_db_ops import get_collection
 from fastapi import FastAPI, HTTPException
+import logging
+import chromadb
 
 logger = logging.getLogger(__name__)
 app = FastAPI(
@@ -21,16 +22,7 @@ def health_check():
 def ask_question(request: QARequest):
 
     try:
-        collection = get_or_create_collection(
-            request.collection_name,
-            {"source_data_type": "pdf",
-             "chunking_strategy": "fixed token",
-             "purpose": "extended dataset evaluation"}
-        )
-        print("Collection name:", collection.name)
-        print("Collection count:", collection.count())
-        print("Collection metadata:", collection.metadata)
-        print("Document IDs:", request.document_id_list)
+        collection = get_collection(request.collection_name)
 
         result = answer_question(
             collection=collection,
@@ -40,6 +32,12 @@ def ask_question(request: QARequest):
         )
 
         return result
+
+    except chromadb.errors.NotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Collection not found."
+        )
 
     except Exception:
         logger.exception("Error processing QA request")

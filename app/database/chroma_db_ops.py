@@ -40,9 +40,15 @@ def reset_collection(collection_name, metadata_dict=None):
     except chromadb.errors.NotFoundError:
         print(f"Collection does not exist: {collection_name}")
 
+    metadata = (
+        None
+        if not metadata_dict
+        else metadata_dict
+    )
+
     return client.create_collection(
         name=collection_name,
-        metadata=metadata_dict or {"type": "pdf"}
+        metadata=metadata
     )
 
 

@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 from app.main import app
 from unittest.mock import patch
+import chromadb
 
 client = TestClient(app)
 
@@ -32,7 +33,7 @@ def test_qa_endpoint_returns_generated_answer():
     }
 
     with patch(
-        "app.main.get_or_create_collection"
+        "app.main.get_collection"
     ) as mock_get_collection, patch(
         "app.main.answer_question",
         return_value=mock_result
@@ -54,8 +55,7 @@ def test_qa_endpoint_returns_generated_answer():
     assert response.json() == mock_result
 
     mock_get_collection.assert_called_once_with(
-        "research_fixed_token",
-        {}
+        "research_fixed_token"
     )
 
     mock_answer_question.assert_called_once_with(
@@ -77,7 +77,7 @@ def test_qa_endpoint_returns_response_without_sources():
     }
 
     with patch(
-        "app.main.get_or_create_collection",
+        "app.main.get_collection",
         return_value="mock_collection"
     ), patch(
         "app.main.answer_question",
@@ -98,7 +98,9 @@ def test_qa_endpoint_returns_response_without_sources():
 
 
 def test_qa_endpoint_rejects_invalid_question():
-    with patch("app.main.answer_question") as mock_answer_question:
+    with patch("app.main.get_collection") as mock_get_collection, \
+         patch("app.main.answer_question") as mock_answer_question:
+
         response = client.post(
             "/qa",
             json={
@@ -108,11 +110,13 @@ def test_qa_endpoint_rejects_invalid_question():
         )
 
     assert response.status_code == 422
+    mock_get_collection.assert_not_called()
     mock_answer_question.assert_not_called()
 
 
 def test_qa_endpoint_rejects_invalid_top_k():
-    with patch("app.main.answer_question") as mock_answer_question:
+    with patch("app.main.get_collection") as mock_get_collection, \
+         patch("app.main.answer_question") as mock_answer_question:
         response = client.post(
             "/qa",
             json={
@@ -123,11 +127,13 @@ def test_qa_endpoint_rejects_invalid_top_k():
         )
 
     assert response.status_code == 422
+    mock_get_collection.assert_not_called()
     mock_answer_question.assert_not_called()
 
 
 def test_qa_endpoint_requires_collection_name():
-    with patch("app.main.answer_question") as mock_answer_question:
+    with patch("app.main.get_collection") as mock_get_collection, \
+         patch("app.main.answer_question") as mock_answer_question:
         response = client.post(
             "/qa",
             json={
@@ -136,12 +142,13 @@ def test_qa_endpoint_requires_collection_name():
         )
 
     assert response.status_code == 422
+    mock_get_collection.assert_not_called()
     mock_answer_question.assert_not_called()
 
 
 def test_qa_endpoint_handles_internal_error():
     with patch(
-        "app.main.get_or_create_collection",
+        "app.main.get_collection",
         return_value="mock_collection"
     ), patch(
         "app.main.answer_question",
@@ -161,3 +168,30 @@ def test_qa_endpoint_handles_internal_error():
             "An internal error occurred while processing your question."
         )
     }
+
+
+def test_qa_endpoint_returns_404_for_nonexistent_collection():
+
+    with patch(
+        "app.main.get_collection",
+        side_effect=chromadb.errors.NotFoundError("Collection not found")
+    ) as mock_get_collection, \
+         patch("app.main.answer_question") as mock_answer_question:
+
+        response = client.post(
+            "/qa",
+            json={
+                "question": "What is physics?",
+                "collection_name": "nonexistent_collection"
+            }
+        )
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "detail": "Collection not found."
+    }
+
+    mock_get_collection.assert_called_once_with(
+        "nonexistent_collection"
+    )
+    mock_answer_question.assert_not_called()

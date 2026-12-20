@@ -182,3 +182,27 @@ def test_reset_collection_propagates_unexpected_error():
             reset_collection(
                 collection_name="test-collection-error"
             )
+
+
+def test_reset_collection_with_empty_metadata():
+
+    collection = reset_collection(
+        collection_name="test-empty-metadata",
+        metadata_dict={}
+    )
+
+    assert collection.metadata is None
+
+    delete_collection("test-empty-metadata")
+
+
+def test_reset_collection_with_none_metadata():
+
+    collection = reset_collection(
+        collection_name="test-none-metadata",
+        metadata_dict=None
+    )
+
+    assert collection.metadata is None
+
+    delete_collection("test-none-metadata")
