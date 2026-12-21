@@ -8,6 +8,9 @@ def list_indexed_documents(collection):
 
     for metadata in results["metadatas"]:
 
+        if not metadata:
+            continue
+
         document_id = metadata.get("document_id")
         if not document_id:
             continue
@@ -37,30 +40,35 @@ def get_document_stats(collection, document_id):
     if not metadatas:
         return None
 
-    document_stats = {
-        "document_id": document_id,
-        "document_name": None,
-        "chunk_count": len(metadatas),
-        "indexed_page_count": 0,
-        "page_numbers": [],
-        "chunking_strategies": []
+    pages = {
+        metadata.get("page_number")
+        for metadata in metadatas
+        if metadata.get("page_number") is not None
     }
 
-    pages = set()
-    chunk_count = 0
-    chunking_strategies = set()
-    for metadata in metadatas:
+    chunking_strategies = {
+        metadata.get("strategy")
+        for metadata in metadatas
+        if metadata.get("strategy") is not None
+    }
 
-        # print(metadata)
-        pages.add(metadata.get("page_number"))
-        chunking_strategies.add(metadata.get("strategy"))
-        document_stats["document_name"] = metadata.get("document_name")
+    document_name = next(
+        (
+            metadata.get("document_name")
+            for metadata in metadatas
+            if metadata.get("document_name")
+        ),
+        document_id
+    )
 
-    document_stats["indexed_page_count"] = len(pages)
-    document_stats["page_numbers"] = sorted(pages)
-    document_stats["chunking_strategies"] = sorted(chunking_strategies)
-
-    return document_stats
+    return {
+        "document_id": document_id,
+        "document_name": document_name,
+        "chunk_count": len(metadatas),
+        "indexed_page_count": len(pages),
+        "page_numbers": sorted(pages),
+        "chunking_strategies": sorted(chunking_strategies)
+    }
 
 
 def delete_document(collection, document_id):

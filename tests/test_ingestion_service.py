@@ -5,7 +5,7 @@ import pytest
 
 from app.ingestion import ingestion_service
 from app.retrieval import retriever
-
+from unittest.mock import MagicMock
 
 @pytest.fixture
 def test_collection():
@@ -120,3 +120,239 @@ def test_ingest_and_retrieve_document(
 
     for chunk in retrieved_chunks:
         assert chunk["metadata"]["document_id"] == document_id
+
+def test_ingest_document_fixed_token_parameters(monkeypatch):
+
+    mock_extract = MagicMock(
+        return_value={
+            "pages": [{"page_number": 1, "text": "Sample content"}],
+            "page_count": 1
+        }
+    )
+
+    mock_chunk = MagicMock(
+        return_value=[
+            {
+                "chunk_id": "chunk_1",
+                "text": "Sample content",
+                "page_number": 1,
+                "strategy": "fixed_token"
+            }
+        ]
+    )
+
+    monkeypatch.setattr(
+        ingestion_service, "extract_pdf_text", mock_extract
+    )
+    monkeypatch.setattr(
+        ingestion_service, "chunk_pdf_pages", mock_chunk
+    )
+    monkeypatch.setattr(
+        ingestion_service,
+        "generate_chunk_embeddings",
+        MagicMock(return_value=[[0.1, 0.2]])
+    )
+    monkeypatch.setattr(
+        ingestion_service, "insert_chunks", MagicMock()
+    )
+
+    ingestion_service.ingest_document(
+        pdf_path="sample.pdf",
+        document_id="doc_001",
+        collection=MagicMock(),
+        strategy="fixed_token",
+        chunk_size=256,
+        overlap=50
+    )
+
+    mock_chunk.assert_called_once_with(
+        mock_extract.return_value["pages"],
+        strategy="fixed_token",
+        chunk_size=256,
+        overlap=50
+    )
+
+def test_ingest_document_sentence_parameters(monkeypatch):
+
+    mock_extract = MagicMock(
+        return_value={
+            "pages": [{"page_number": 1, "text": "Sample content"}],
+            "page_count": 1
+        }
+    )
+
+    mock_chunk = MagicMock(
+        return_value=[
+            {
+                "chunk_id": "chunk_1",
+                "text": "Sample content",
+                "page_number": 1,
+                "strategy": "sentence"
+            }
+        ]
+    )
+
+    monkeypatch.setattr(
+        ingestion_service, "extract_pdf_text", mock_extract
+    )
+    monkeypatch.setattr(
+        ingestion_service, "chunk_pdf_pages", mock_chunk
+    )
+    monkeypatch.setattr(
+        ingestion_service,
+        "generate_chunk_embeddings",
+        MagicMock(return_value=[[0.1, 0.2]])
+    )
+    monkeypatch.setattr(
+        ingestion_service, "insert_chunks", MagicMock()
+    )
+
+    ingestion_service.ingest_document(
+        pdf_path="sample.pdf",
+        document_id="doc_002",
+        collection=MagicMock(),
+        strategy="sentence",
+        target_words=200,
+        min_words=50
+    )
+
+    mock_chunk.assert_called_once_with(
+        mock_extract.return_value["pages"],
+        strategy="sentence",
+        target_words=200,
+        min_words=50
+    )
+
+def test_ingest_document_no_chunks(monkeypatch):
+
+    mock_extract = MagicMock(
+        return_value={
+            "pages": [],
+            "page_count": 0
+        }
+    )
+
+    mock_chunk = MagicMock(return_value=[])
+    mock_embed = MagicMock()
+    mock_insert = MagicMock()
+
+    monkeypatch.setattr(
+        ingestion_service, "extract_pdf_text", mock_extract
+    )
+    monkeypatch.setattr(
+        ingestion_service, "chunk_pdf_pages", mock_chunk
+    )
+    monkeypatch.setattr(
+        ingestion_service, "generate_chunk_embeddings", mock_embed
+    )
+    monkeypatch.setattr(
+        ingestion_service, "insert_chunks", mock_insert
+    )
+
+    with pytest.raises(ValueError, match="No text chunks"):
+        ingestion_service.ingest_document(
+            pdf_path="sample.pdf",
+            document_id="doc_003",
+            collection=MagicMock()
+        )
+
+    mock_embed.assert_not_called()
+    mock_insert.assert_not_called()
+
+def test_ingest_document_embedding_failure(monkeypatch):
+
+    mock_extract = MagicMock(
+        return_value={
+            "pages": [{"page_number": 1, "text": "Sample content"}],
+            "page_count": 1
+        }
+    )
+
+    mock_chunk = MagicMock(
+        return_value=[
+            {
+                "chunk_id": "chunk_1",
+                "text": "Sample content",
+                "page_number": 1,
+                "strategy": "fixed_token"
+            }
+        ]
+    )
+
+    mock_embed = MagicMock(
+        side_effect=RuntimeError("Embedding generation failed")
+    )
+
+    mock_insert = MagicMock()
+
+    monkeypatch.setattr(
+        ingestion_service, "extract_pdf_text", mock_extract
+    )
+    monkeypatch.setattr(
+        ingestion_service, "chunk_pdf_pages", mock_chunk
+    )
+    monkeypatch.setattr(
+        ingestion_service, "generate_chunk_embeddings", mock_embed
+    )
+    monkeypatch.setattr(
+        ingestion_service, "insert_chunks", mock_insert
+    )
+
+    with pytest.raises(
+        RuntimeError, match="Embedding generation failed"
+    ):
+        ingestion_service.ingest_document(
+            pdf_path="sample.pdf",
+            document_id="doc_004",
+            collection=MagicMock()
+        )
+
+    mock_insert.assert_not_called()
+
+def test_ingest_document_insertion_failure(monkeypatch):
+
+    mock_extract = MagicMock(
+        return_value={
+            "pages": [{"page_number": 1, "text": "Sample content"}],
+            "page_count": 1
+        }
+    )
+
+    mock_chunk = MagicMock(
+        return_value=[
+            {
+                "chunk_id": "chunk_1",
+                "text": "Sample content",
+                "page_number": 1,
+                "strategy": "fixed_token"
+            }
+        ]
+    )
+
+    mock_insert = MagicMock(
+        side_effect=RuntimeError("Database insertion failed")
+    )
+
+    monkeypatch.setattr(
+        ingestion_service, "extract_pdf_text", mock_extract
+    )
+    monkeypatch.setattr(
+        ingestion_service, "chunk_pdf_pages", mock_chunk
+    )
+    monkeypatch.setattr(
+        ingestion_service, "generate_chunk_embeddings",
+        MagicMock(return_value=[[0.1, 0.2]])
+    )
+    monkeypatch.setattr(
+        ingestion_service, "insert_chunks", mock_insert
+    )
+
+    with pytest.raises(
+        RuntimeError, match="Database insertion failed"
+    ):
+        ingestion_service.ingest_document(
+            pdf_path="sample.pdf",
+            document_id="doc_005",
+            collection=MagicMock()
+        )
+

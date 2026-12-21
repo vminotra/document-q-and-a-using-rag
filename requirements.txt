@@ -8,3 +8,4 @@ pymupdf==2.2
 python-dotenv==1.2.4
 tiktoken==0.14.0
 uvicorn==0.55.0
+python-multipart==0.0.37

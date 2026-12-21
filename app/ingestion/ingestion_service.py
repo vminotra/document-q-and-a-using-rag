@@ -17,7 +17,16 @@ def ingest_document(pdf_path,
 
     document_name = Path(pdf_path).name
     pdf_text = extract_pdf_text(pdf_path)
-    pdf_chunks = chunk_pdf_pages(pdf_text["pages"], strategy=strategy, target_words=target_words, min_words=min_words)
+    if strategy == "fixed_token":
+        pdf_chunks = chunk_pdf_pages(pdf_text["pages"],
+                                     strategy=strategy,
+                                     chunk_size=chunk_size,
+                                     overlap=overlap)
+    else:
+        pdf_chunks = chunk_pdf_pages(pdf_text["pages"],
+                                     strategy=strategy,
+                                     target_words=target_words,
+                                     min_words=min_words)
 
     if not pdf_chunks:
         raise ValueError("No text chunks were extracted from the PDF.")
@@ -45,3 +54,4 @@ def ingest_document(pdf_path,
         "page_count": pdf_text["page_count"],
         "chunk_count": len(pdf_chunks)
     }
+

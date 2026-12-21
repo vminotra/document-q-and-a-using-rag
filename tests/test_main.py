@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from app.main import app
+from services.qa_service.main import app
 from unittest.mock import patch
 import chromadb
 
@@ -33,9 +33,9 @@ def test_qa_endpoint_returns_generated_answer():
     }
 
     with patch(
-        "app.main.get_collection"
+        "services.qa_service.main.get_collection"
     ) as mock_get_collection, patch(
-        "app.main.answer_question",
+        "services.qa_service.main.answer_question",
         return_value=mock_result
     ) as mock_answer_question:
 
@@ -77,10 +77,10 @@ def test_qa_endpoint_returns_response_without_sources():
     }
 
     with patch(
-        "app.main.get_collection",
+        "services.qa_service.main.get_collection",
         return_value="mock_collection"
     ), patch(
-        "app.main.answer_question",
+        "services.qa_service.main.answer_question",
         return_value=mock_result
     ):
 
@@ -98,8 +98,8 @@ def test_qa_endpoint_returns_response_without_sources():
 
 
 def test_qa_endpoint_rejects_invalid_question():
-    with patch("app.main.get_collection") as mock_get_collection, \
-         patch("app.main.answer_question") as mock_answer_question:
+    with patch("services.qa_service.main.get_collection") as mock_get_collection, \
+         patch("services.qa_service.main.answer_question") as mock_answer_question:
 
         response = client.post(
             "/qa",
@@ -115,8 +115,8 @@ def test_qa_endpoint_rejects_invalid_question():
 
 
 def test_qa_endpoint_rejects_invalid_top_k():
-    with patch("app.main.get_collection") as mock_get_collection, \
-         patch("app.main.answer_question") as mock_answer_question:
+    with patch("services.qa_service.main.get_collection") as mock_get_collection, \
+         patch("services.qa_service.main.answer_question") as mock_answer_question:
         response = client.post(
             "/qa",
             json={
@@ -132,8 +132,8 @@ def test_qa_endpoint_rejects_invalid_top_k():
 
 
 def test_qa_endpoint_requires_collection_name():
-    with patch("app.main.get_collection") as mock_get_collection, \
-         patch("app.main.answer_question") as mock_answer_question:
+    with patch("services.qa_service.main.get_collection") as mock_get_collection, \
+         patch("services.qa_service.main.answer_question") as mock_answer_question:
         response = client.post(
             "/qa",
             json={
@@ -148,10 +148,10 @@ def test_qa_endpoint_requires_collection_name():
 
 def test_qa_endpoint_handles_internal_error():
     with patch(
-        "app.main.get_collection",
+        "services.qa_service.main.get_collection",
         return_value="mock_collection"
     ), patch(
-        "app.main.answer_question",
+        "services.qa_service.main.answer_question",
         side_effect=RuntimeError("Cohere API failure")
     ):
         response = client.post(
@@ -173,10 +173,10 @@ def test_qa_endpoint_handles_internal_error():
 def test_qa_endpoint_returns_404_for_nonexistent_collection():
 
     with patch(
-        "app.main.get_collection",
+        "services.qa_service.main.get_collection",
         side_effect=chromadb.errors.NotFoundError("Collection not found")
     ) as mock_get_collection, \
-         patch("app.main.answer_question") as mock_answer_question:
+         patch("services.qa_service.main.answer_question") as mock_answer_question:
 
         response = client.post(
             "/qa",
