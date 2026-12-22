@@ -1,12 +1,14 @@
 import pytest
 import chromadb
-from unittest.mock import patch
-from app.database.chroma_db_ops import reset_collection, get_or_create_collection, get_collection, delete_collection
+from unittest.mock import patch, MagicMock
+from app.database.chroma_db_ops import (reset_collection, get_or_create_collection,
+                                        get_collection, delete_collection, insert_chunks)
 from app.database.document_management import (
     list_indexed_documents,
     get_document_stats,
     delete_document
 )
+import numpy as np
 
 
 @pytest.fixture
@@ -206,3 +208,267 @@ def test_reset_collection_with_none_metadata():
     assert collection.metadata is None
 
     delete_collection("test-none-metadata")
+
+
+def create_chunks(number_of_chunks):
+    all_chunks = [
+        {
+            "text": f"Test document content for chunk {i}",
+            "chunk_id": f"chunk_{i}",
+            "page_number": i + 1,
+            "strategy": "fixed_token"
+        }
+        for i in range(number_of_chunks)
+    ]
+
+    embeddings_array = np.array([
+        [0.1 + i * 0.01, 0.2, 0.3]
+        for i in range(number_of_chunks)
+    ])
+
+    chunk_metadata = [
+        {
+            "chunk_id": f"chunk_{i}",
+            "page_number": i + 1,
+            "strategy": "fixed_token"
+        }
+        for i in range(number_of_chunks)
+    ]
+
+    return all_chunks, embeddings_array, chunk_metadata
+
+
+def test_insert_chunks(chroma_collection):
+    all_chunks, embeddings, metadata = create_chunks(3)
+
+    insert_chunks(
+        collection=chroma_collection,
+        document_id="test_document",
+        document_name="test.pdf",
+        all_chunks=all_chunks,
+        embeddings_array=embeddings,
+        chunk_metadata=metadata
+    )
+
+    results = chroma_collection.get(
+        where={"document_id": "test_document"},
+        include=["documents", "metadatas"]
+    )
+
+    assert len(results["ids"]) == 3
+    assert set(results["ids"]) == {
+        "test_document_chunk_0",
+        "test_document_chunk_1",
+        "test_document_chunk_2"
+    }
+
+    assert all(
+        metadata["document_id"] == "test_document"
+        for metadata in results["metadatas"]
+    )
+
+    assert all(
+        metadata["document_name"] == "test.pdf"
+        for metadata in results["metadatas"]
+    )
+
+
+def test_insert_chunks_with_mismatched_lengths(chroma_collection):
+    all_chunks, embeddings, metadata = create_chunks(3)
+
+    with pytest.raises(
+        ValueError,
+        match="Chunks, embeddings, and metadata counts must match"
+    ):
+        insert_chunks(
+            collection=chroma_collection,
+            document_id="test_document",
+            document_name="test.pdf",
+            all_chunks=all_chunks,
+            embeddings_array=embeddings[:2],
+            chunk_metadata=metadata
+        )
+
+    assert chroma_collection.count() == 0
+
+
+def test_insert_chunks_with_empty_input(chroma_collection):
+    insert_chunks(
+        collection=chroma_collection,
+        document_id="test_document",
+        document_name="test.pdf",
+        all_chunks=[],
+        embeddings_array=np.array([]),
+        chunk_metadata=[]
+    )
+
+    assert chroma_collection.count() == 0
+
+
+def test_reingest_document_with_fewer_chunks(chroma_collection):
+    # First ingestion: five chunks
+    all_chunks, embeddings, metadata = create_chunks(5)
+
+    insert_chunks(
+        chroma_collection,
+        "test_document",
+        "test.pdf",
+        all_chunks,
+        embeddings,
+        metadata
+    )
+
+    assert chroma_collection.count() == 5
+
+    # Second ingestion: only three chunks
+    all_chunks, embeddings, metadata = create_chunks(3)
+
+    insert_chunks(
+        chroma_collection,
+        "test_document",
+        "test.pdf",
+        all_chunks,
+        embeddings,
+        metadata
+    )
+
+    results = chroma_collection.get(
+        where={"document_id": "test_document"}
+    )
+
+    assert len(results["ids"]) == 3
+
+    assert set(results["ids"]) == {
+        "test_document_chunk_0",
+        "test_document_chunk_1",
+        "test_document_chunk_2"
+    }
+
+
+def test_reingest_document_with_more_chunks(chroma_collection):
+    # First ingestion: three chunks
+    all_chunks, embeddings, metadata = create_chunks(3)
+
+    insert_chunks(
+        chroma_collection,
+        "test_document",
+        "test.pdf",
+        all_chunks,
+        embeddings,
+        metadata
+    )
+
+    # Second ingestion: five chunks
+    all_chunks, embeddings, metadata = create_chunks(5)
+
+    insert_chunks(
+        chroma_collection,
+        "test_document",
+        "test.pdf",
+        all_chunks,
+        embeddings,
+        metadata
+    )
+
+    results = chroma_collection.get(
+        where={"document_id": "test_document"}
+    )
+
+    assert len(results["ids"]) == 5
+
+
+def test_reingest_document_with_same_number_of_chunks(chroma_collection):
+    all_chunks, embeddings, metadata = create_chunks(3)
+
+    insert_chunks(
+        chroma_collection,
+        "test_document",
+        "test.pdf",
+        all_chunks,
+        embeddings,
+        metadata
+    )
+
+    updated_chunks = [
+        {
+            **chunk,
+            "text": f"Updated content for chunk {i}"
+        }
+        for i, chunk in enumerate(all_chunks)
+    ]
+
+    insert_chunks(
+        chroma_collection,
+        "test_document",
+        "test.pdf",
+        updated_chunks,
+        embeddings,
+        metadata
+    )
+
+    results = chroma_collection.get(
+        where={"document_id": "test_document"},
+        include=["documents"]
+    )
+
+    assert len(results["ids"]) == 3
+    assert set(results["documents"]) == {
+        "Updated content for chunk 0",
+        "Updated content for chunk 1",
+        "Updated content for chunk 2"
+    }
+
+
+def test_existing_chunks_preserved_when_upsert_fails(
+    chroma_collection,
+    monkeypatch
+):
+    # First ingestion: five chunks
+    all_chunks, embeddings, metadata = create_chunks(5)
+
+    insert_chunks(
+        chroma_collection,
+        "test_document",
+        "test.pdf",
+        all_chunks,
+        embeddings,
+        metadata
+    )
+
+    original_results = chroma_collection.get(
+        where={"document_id": "test_document"},
+        include=["documents"]
+    )
+
+    original_ids = set(original_results["ids"])
+
+    # Prepare second ingestion with fewer chunks
+    all_chunks, embeddings, metadata = create_chunks(3)
+
+    # Simulate database upsert failure
+    monkeypatch.setattr(
+        chroma_collection,
+        "upsert",
+        MagicMock(
+            side_effect=RuntimeError("Upsert failed")
+        )
+    )
+
+    with pytest.raises(RuntimeError, match="Upsert failed"):
+        insert_chunks(
+            chroma_collection,
+            "test_document",
+            "test.pdf",
+            all_chunks,
+            embeddings,
+            metadata
+        )
+
+    # Verify original chunks remain
+    remaining_results = chroma_collection.get(
+        where={"document_id": "test_document"},
+        include=["documents"]
+    )
+
+    assert set(remaining_results["ids"]) == original_ids
+    assert len(remaining_results["ids"]) == 5

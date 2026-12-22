@@ -6,6 +6,8 @@ from fastapi.testclient import TestClient
 from services.ingestion_service.main import app
 import services.ingestion_service.main as ingestion_api
 import pytest
+from unittest.mock import MagicMock
+from chromadb.errors import NotFoundError
 
 client = TestClient(app)
 
@@ -237,3 +239,388 @@ def test_ingest_pdf_handles_unexpected_exception(monkeypatch):
     )
 
 
+# -----------------------------
+# GET /documents tests
+# -----------------------------
+
+def test_get_documents_returns_indexed_documents(monkeypatch):
+    mock_collection = MagicMock()
+
+    expected_documents = [
+        {
+            "document_id": "doc1",
+            "document_name": "research.pdf",
+            "chunk_count": 12
+        },
+        {
+            "document_id": "doc2",
+            "document_name": "physics.pdf",
+            "chunk_count": 8
+        }
+    ]
+
+    mock_get_collection = MagicMock(return_value=mock_collection)
+    mock_list_documents = MagicMock(return_value=expected_documents)
+
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        mock_get_collection
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "list_indexed_documents",
+        mock_list_documents
+    )
+
+    response = client.get(
+        "/documents",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == expected_documents
+
+    mock_get_collection.assert_called_once_with("research")
+    mock_list_documents.assert_called_once_with(mock_collection)
+
+
+def test_get_documents_returns_empty_list(monkeypatch):
+    mock_collection = MagicMock()
+
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        MagicMock(return_value=mock_collection)
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "list_indexed_documents",
+        MagicMock(return_value=[])
+    )
+
+    response = client.get(
+        "/documents",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_get_documents_returns_404_when_collection_not_found(monkeypatch):
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        MagicMock(side_effect=NotFoundError("Collection not found"))
+    )
+
+    response = client.get(
+        "/documents",
+        params={"collection_name": "unknown"}
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "detail": "Collection not found."
+    }
+
+
+def test_get_documents_returns_500_on_unexpected_error(monkeypatch):
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        MagicMock(side_effect=RuntimeError("Database unavailable"))
+    )
+
+    response = client.get(
+        "/documents",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": "An internal error occurred while retrieving documents."
+    }
+
+# --------------------------------
+# GET /documents/{document_id} tests
+# --------------------------------
+
+
+def test_get_document_details_returns_statistics(monkeypatch):
+    mock_collection = MagicMock()
+
+    expected_stats = {
+        "document_id": "doc1",
+        "document_name": "research.pdf",
+        "chunk_count": 12,
+        "indexed_page_count": 7,
+        "page_numbers": [1, 2, 3, 4, 5, 6, 7],
+        "chunking_strategies": ["fixed_token"]
+    }
+
+    mock_get_collection = MagicMock(return_value=mock_collection)
+    mock_get_stats = MagicMock(return_value=expected_stats)
+
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        mock_get_collection
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_document_stats",
+        mock_get_stats
+    )
+
+    response = client.get(
+        "/documents/doc1",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == expected_stats
+
+    mock_get_collection.assert_called_once_with("research")
+    mock_get_stats.assert_called_once_with(mock_collection, "doc1")
+
+
+def test_get_document_details_returns_404_when_document_not_found(monkeypatch):
+    mock_collection = MagicMock()
+    mock_get_collection = MagicMock(return_value=mock_collection)
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        mock_get_collection
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_document_stats",
+        MagicMock(return_value=None)
+    )
+
+    response = client.get(
+        "/documents/unknown",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "detail": "Document not found."
+    }
+
+
+def test_get_document_details_returns_404_when_collection_not_found(monkeypatch):
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        MagicMock(side_effect=NotFoundError("Collection not found"))
+    )
+
+    response = client.get(
+        "/documents/doc1",
+        params={"collection_name": "unknown"}
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "detail": "Collection not found."
+    }
+
+
+def test_get_document_details_returns_400_for_invalid_document_id(monkeypatch):
+    mock_collection = MagicMock()
+    mock_get_collection = MagicMock(return_value=mock_collection)
+
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        mock_get_collection
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_document_stats",
+        MagicMock(side_effect=ValueError("document_id cannot be empty"))
+    )
+
+    response = client.get(
+        "/documents/%20",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "detail": "document_id cannot be empty"
+    }
+
+
+def test_get_document_details_returns_500_on_unexpected_error(monkeypatch):
+    mock_collection = MagicMock()
+    mock_get_collection = MagicMock(return_value=mock_collection)
+
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        mock_get_collection
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_document_stats",
+        MagicMock(side_effect=RuntimeError("Database unavailable"))
+    )
+
+    response = client.get(
+        "/documents/doc1",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": (
+            "An internal error occurred while retrieving document statistics."
+        )
+    }
+
+# --------------------------------
+# DELETE /documents/{document_id} tests
+# --------------------------------
+
+
+def test_remove_document_successfully_deletes_document(monkeypatch):
+    mock_collection = MagicMock()
+
+    expected_result = {
+        "document_id": "doc1",
+        "deleted": True,
+        "deleted_chunks": 12,
+        "message": "Document deleted successfully"
+    }
+
+    mock_get_collection = MagicMock(return_value=mock_collection)
+    mock_delete_document = MagicMock(return_value=expected_result)
+
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        mock_get_collection
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "delete_document",
+        mock_delete_document
+    )
+
+    response = client.delete(
+        "/documents/doc1",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == expected_result
+
+    mock_get_collection.assert_called_once_with("research")
+    mock_delete_document.assert_called_once_with(
+        mock_collection,
+        "doc1"
+    )
+
+
+def test_remove_document_returns_404_when_document_not_found(monkeypatch):
+    mock_collection = MagicMock()
+
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        MagicMock(return_value=mock_collection)
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "delete_document",
+        MagicMock(return_value={
+            "document_id": "unknown",
+            "deleted": False,
+            "deleted_chunks": 0,
+            "message": "Document not found"
+        })
+    )
+
+    response = client.delete(
+        "/documents/unknown",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "detail": "Document not found."
+    }
+
+
+def test_remove_document_returns_404_when_collection_not_found(monkeypatch):
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        MagicMock(side_effect=NotFoundError("Collection not found"))
+    )
+
+    response = client.delete(
+        "/documents/doc1",
+        params={"collection_name": "unknown"}
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "detail": "Collection not found."
+    }
+
+
+def test_remove_document_returns_400_for_invalid_document_id(monkeypatch):
+    mock_collection = MagicMock()
+
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        MagicMock(return_value=mock_collection)
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "delete_document",
+        MagicMock(side_effect=ValueError("document_id cannot be empty"))
+    )
+
+    response = client.delete(
+        "/documents/%20",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "detail": "document_id cannot be empty"
+    }
+
+
+def test_remove_document_returns_500_on_unexpected_error(monkeypatch):
+    mock_collection = MagicMock()
+
+    monkeypatch.setattr(
+        ingestion_api,
+        "get_collection",
+        MagicMock(return_value=mock_collection)
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "delete_document",
+        MagicMock(side_effect=RuntimeError("Database unavailable"))
+    )
+
+    response = client.delete(
+        "/documents/doc1",
+        params={"collection_name": "research"}
+    )
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": (
+            "An internal error occurred while deleting the document."
+        )
+    }

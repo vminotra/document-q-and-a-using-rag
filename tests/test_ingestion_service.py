@@ -6,6 +6,8 @@ import pytest
 from app.ingestion import ingestion_service
 from app.retrieval import retriever
 from unittest.mock import MagicMock
+from app.database.chroma_db_ops import insert_chunks
+
 
 @pytest.fixture
 def test_collection():
@@ -121,6 +123,7 @@ def test_ingest_and_retrieve_document(
     for chunk in retrieved_chunks:
         assert chunk["metadata"]["document_id"] == document_id
 
+
 def test_ingest_document_fixed_token_parameters(monkeypatch):
 
     mock_extract = MagicMock(
@@ -171,6 +174,7 @@ def test_ingest_document_fixed_token_parameters(monkeypatch):
         chunk_size=256,
         overlap=50
     )
+
 
 def test_ingest_document_sentence_parameters(monkeypatch):
 
@@ -223,6 +227,7 @@ def test_ingest_document_sentence_parameters(monkeypatch):
         min_words=50
     )
 
+
 def test_ingest_document_no_chunks(monkeypatch):
 
     mock_extract = MagicMock(
@@ -258,6 +263,7 @@ def test_ingest_document_no_chunks(monkeypatch):
 
     mock_embed.assert_not_called()
     mock_insert.assert_not_called()
+
 
 def test_ingest_document_embedding_failure(monkeypatch):
 
@@ -309,6 +315,7 @@ def test_ingest_document_embedding_failure(monkeypatch):
 
     mock_insert.assert_not_called()
 
+
 def test_ingest_document_insertion_failure(monkeypatch):
 
     mock_extract = MagicMock(
@@ -356,3 +363,10 @@ def test_ingest_document_insertion_failure(monkeypatch):
             collection=MagicMock()
         )
 
+    mock_insert.assert_called_once()
+
+    call_kwargs = mock_insert.call_args.kwargs
+
+    assert call_kwargs["document_id"] == "doc_005"
+    assert call_kwargs["document_name"] == "sample.pdf"
+    assert call_kwargs["collection"] is not None
