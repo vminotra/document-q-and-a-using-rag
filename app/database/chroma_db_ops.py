@@ -60,6 +60,7 @@ def insert_chunks(
     embeddings_array,
     chunk_metadata
 ):
+
     if not (
         len(all_chunks)
         == len(embeddings_array)
@@ -72,27 +73,48 @@ def insert_chunks(
     if not all_chunks:
         return
 
+    # Retrieve existing chunk IDs for this document
+    existing_chunks = collection.get(
+        where={"document_id": document_id},
+        include=["metadatas"]
+    )
+
+    existing_ids = set(existing_chunks["ids"])
+
+    # Generate IDs for the new chunks
     ids = [
         f"{document_id}_chunk_{i}"
         for i in range(len(all_chunks))
     ]
 
+    new_ids = set(ids)
+
     documents = [
         chunk["text"] for chunk in all_chunks
     ]
 
-    # Ensure every chunk has its document ID in metadata
     metadatas = [
-        {**metadata, "document_id": document_id, "document_name": document_name}
+        {
+            **metadata,
+            "document_id": document_id,
+            "document_name": document_name
+        }
         for metadata in chunk_metadata
     ]
 
+    # Insert or update the new chunks
     collection.upsert(
         ids=ids,
         embeddings=embeddings_array.tolist(),
         documents=documents,
         metadatas=metadatas
     )
+
+    # Remove chunks that no longer exist in the new version
+    stale_ids = existing_ids - new_ids
+
+    if stale_ids:
+        collection.delete(ids=list(stale_ids))
 
     print(
         f"Collection contains {collection.count()} chunks"
