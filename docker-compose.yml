@@ -1,0 +1,54 @@
+services:
+  chromadb:
+    image: chromadb/chroma:1.5.9   # keep in step with the chromadb client version in your apps
+    volumes:
+      - chroma_data:/data          # where Chroma 1.x stores its data
+    ports:
+      - "127.0.0.1:8002:8000"      # debugging only; 8002 because QA uses 8000
+    healthcheck:
+      # The Chroma image has no curl, so check that the port accepts connections
+      test: ["CMD", "/bin/bash", "-c", "cat < /dev/null > /dev/tcp/localhost/8000"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  ingestion:
+    build:
+      context: .
+      dockerfile: Dockerfile.ingestion
+    environment:
+      CHROMA_MODE: server
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+    env_file:
+      - path: .env                 # API keys, model names, etc.
+        required: false
+    ports:
+      - "8001:8001"                # host:container
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  qa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      CHROMA_MODE: server
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "8000:8000"                # host:container
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  chroma_data:

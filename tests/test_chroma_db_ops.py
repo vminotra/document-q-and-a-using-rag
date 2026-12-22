@@ -1,8 +1,8 @@
 import pytest
-import chromadb
 from unittest.mock import patch, MagicMock
-from app.database.chroma_db_ops import (reset_collection, get_or_create_collection,
-                                        get_collection, delete_collection, insert_chunks)
+from chromadb.errors import NotFoundError
+from app.database import chroma_db_ops
+from app.database.chroma_db_ops import *
 from app.database.document_management import (
     list_indexed_documents,
     get_document_stats,
@@ -472,3 +472,51 @@ def test_existing_chunks_preserved_when_upsert_fails(
 
     assert set(remaining_results["ids"]) == original_ids
     assert len(remaining_results["ids"]) == 5
+
+
+def test_create_chroma_client_local(monkeypatch):
+    monkeypatch.setattr(
+        chroma_db_ops,
+        "CHROMA_MODE",
+        "local"
+    )
+
+    with patch(
+        "app.database.chroma_db_ops.chromadb.PersistentClient"
+    ) as mock_client:
+
+        chroma_db_ops.create_chroma_client()
+
+        mock_client.assert_called_once_with(
+            path=chroma_db_ops.CHROMA_PERSIST_DIRECTORY
+        )
+
+
+def test_create_chroma_client_http(monkeypatch):
+    monkeypatch.setattr(
+        chroma_db_ops,
+        "CHROMA_MODE",
+        "server"
+    )
+
+    with patch(
+        "app.database.chroma_db_ops.chromadb.HttpClient"
+    ) as mock_client:
+
+        chroma_db_ops.create_chroma_client()
+
+        mock_client.assert_called_once_with(
+            host=chroma_db_ops.CHROMA_HOST,
+            port=chroma_db_ops.CHROMA_PORT
+        )
+
+
+def test_create_chroma_client_unsupported(monkeypatch):
+    monkeypatch.setattr(
+        chroma_db_ops,
+        "CHROMA_MODE",
+        "invalid_mode"
+    )
+
+    with pytest.raises(ValueError, match="Unsupported ChromaDB mode: invalid_mode"):
+        create_chroma_client()

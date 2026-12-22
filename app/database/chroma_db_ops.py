@@ -1,9 +1,32 @@
 import chromadb
-from app.config import *
+from app.config import (
+    CHROMA_MODE,
+    CHROMA_PERSIST_DIRECTORY,
+    CHROMA_HOST,
+    CHROMA_PORT
+)
+
+
+def create_chroma_client():
+    if CHROMA_MODE == "local":
+        return chromadb.PersistentClient(
+            path=CHROMA_PERSIST_DIRECTORY
+        )
+
+    elif CHROMA_MODE == "server":
+        return chromadb.HttpClient(
+            host=CHROMA_HOST,
+            port=CHROMA_PORT
+        )
+
+    else:
+        raise ValueError(
+            f"Unsupported ChromaDB mode: {CHROMA_MODE}"
+        )
+
 
 # Initialize ChromaDB client
-db_path = CHROMA_PERSIST_DIRECTORY
-client = chromadb.PersistentClient(path=db_path)
+client = create_chroma_client()
 
 
 def get_collection(collection_name):
