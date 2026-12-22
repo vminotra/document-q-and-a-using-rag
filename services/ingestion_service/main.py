@@ -1,7 +1,9 @@
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from services.ingestion_service.schemas import IngestionRequest
 from app.ingestion.ingestion_service import ingest_document
-from app.database.chroma_db_ops import get_or_create_collection
+from app.database.chroma_db_ops import get_or_create_collection, get_collection
+from app.database.document_management import list_indexed_documents, get_document_stats, delete_document
+from chromadb.errors import NotFoundError
 from typing import Annotated
 import os
 import shutil
@@ -88,3 +90,107 @@ def ingest_pdf(
             os.remove(temp_file_path)
 
         file.file.close()
+
+
+@app.get("/documents")
+def get_documents(collection_name: str):
+    try:
+        collection = get_collection(collection_name)
+
+        return list_indexed_documents(collection)
+
+    except NotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Collection not found."
+        )
+
+    except Exception:
+        logger.exception("Error retrieving indexed documents")
+        raise HTTPException(
+            status_code=500,
+            detail="An internal error occurred while retrieving documents."
+        )
+
+
+@app.get("/documents/{document_id}")
+def get_document_details(document_id: str, collection_name: str):
+    try:
+        collection = get_collection(collection_name)
+
+        document_stats = get_document_stats(
+            collection,
+            document_id
+        )
+
+        if document_stats is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Document not found."
+            )
+
+        return document_stats
+
+    except NotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Collection not found."
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Error retrieving document statistics")
+        raise HTTPException(
+            status_code=500,
+            detail="An internal error occurred while retrieving document statistics."
+        )
+
+
+@app.delete("/documents/{document_id}")
+def remove_document(document_id: str, collection_name: str):
+    try:
+        collection = get_collection(collection_name)
+
+        result = delete_document(
+            collection,
+            document_id
+        )
+
+        if not result["deleted"]:
+            raise HTTPException(
+                status_code=404,
+                detail="Document not found."
+            )
+
+        return result
+
+    except NotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Collection not found."
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Error deleting document")
+        raise HTTPException(
+            status_code=500,
+            detail="An internal error occurred while deleting the document."
+        )
+
