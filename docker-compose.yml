@@ -49,6 +49,15 @@ services:
       chromadb:
         condition: service_healthy
     restart: unless-stopped
+  
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - ingestion
+      - qa
+    restart: unless-stopped
 
 volumes:
   chroma_data:
