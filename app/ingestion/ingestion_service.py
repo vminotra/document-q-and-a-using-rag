@@ -13,7 +13,7 @@ def ingest_document(pdf_path,
                     overlap=100,
                     target_words=400,
                     min_words=100
-):
+                    ):
 
     document_name = Path(pdf_path).name
     pdf_text = extract_pdf_text(pdf_path)

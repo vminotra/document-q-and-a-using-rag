@@ -1,9 +1,10 @@
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
-from services.ingestion_service.schemas import IngestionRequest
+from services.ingestion_service.schemas import (IngestionRequest, IngestionResponse, CollectionList,
+                                                DocumentSummary, DocumentStats, DeleteResponse)
 from app.ingestion.ingestion_service import ingest_document
-from app.database.chroma_db_ops import get_or_create_collection, get_collection
+from app.database.chroma_db_ops import get_or_create_collection, get_collection, list_collection_names
 from app.database.document_management import list_indexed_documents, get_document_stats, delete_document
-from chromadb.errors import NotFoundError
+from chromadb.errors import NotFoundError, InvalidArgumentError
 from typing import Annotated
 import os
 import shutil
@@ -16,6 +17,7 @@ app = FastAPI(
     version="1.0.0"
 )
 logger = logging.getLogger(__name__)
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
 
 
 @app.get("/health")
@@ -23,7 +25,7 @@ def health_check():
     return {"status": "healthy"}
 
 
-@app.post("/documents/ingest")
+@app.post("/documents/ingest", response_model=IngestionResponse)
 def ingest_pdf(
     ingestion_request: Annotated[IngestionRequest, Form()],
     file: UploadFile = File(...),
@@ -37,6 +39,14 @@ def ingest_pdf(
                 status_code=400,
                 detail="Only PDF files are supported."
             )
+
+        if file.size is not None and file.size > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="PDF must be 20 MB or smaller.")
+
+        header = file.file.read(5)
+        file.file.seek(0)  # rewind so the whole file gets copied
+        if header and header != b"%PDF-":
+            raise HTTPException(status_code=400, detail="File is not a valid PDF.")
 
         with tempfile.NamedTemporaryFile(
             suffix=".pdf",
@@ -78,6 +88,9 @@ def ingest_pdf(
             detail=str(error)
         )
 
+    except InvalidArgumentError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
     except Exception:
         logger.exception("Error processing PDF ingestion request")
         raise HTTPException(
@@ -92,7 +105,7 @@ def ingest_pdf(
         file.file.close()
 
 
-@app.get("/documents")
+@app.get("/documents", response_model=list[DocumentSummary])
 def get_documents(collection_name: str):
     try:
         collection = get_collection(collection_name)
@@ -113,7 +126,7 @@ def get_documents(collection_name: str):
         )
 
 
-@app.get("/documents/{document_id}")
+@app.get("/documents/{document_id}", response_model=DocumentStats)
 def get_document_details(document_id: str, collection_name: str):
     try:
         collection = get_collection(collection_name)
@@ -154,7 +167,7 @@ def get_document_details(document_id: str, collection_name: str):
         )
 
 
-@app.delete("/documents/{document_id}")
+@app.delete("/documents/{document_id}", response_model=DeleteResponse)
 def remove_document(document_id: str, collection_name: str):
     try:
         collection = get_collection(collection_name)
@@ -194,3 +207,11 @@ def remove_document(document_id: str, collection_name: str):
             detail="An internal error occurred while deleting the document."
         )
 
+
+@app.get("/collections", response_model=CollectionList)
+def get_collections():
+    try:
+        return {"collections": list_collection_names()}
+    except Exception:
+        logger.exception("Error listing collections")
+        raise HTTPException(status_code=500, detail="Could not list collections.")

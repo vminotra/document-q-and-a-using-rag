@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 from services.qa_service.main import app
 from unittest.mock import patch
 import chromadb
+from app.generation.qa_service import answer_question
 
 client = TestClient(app)
 
@@ -27,7 +28,8 @@ def test_qa_endpoint_returns_generated_answer():
                 "document_id": "scientific_method",
                 "document_name": "scientific_method.pdf",
                 "page_number": 1,
-                "chunk_id": "scientific_method_chunk_0"
+                "chunk_id": "scientific_method_chunk_0",
+                "passages": ["Through writing scientific papers"]
             }
         ]
     }
@@ -195,3 +197,28 @@ def test_qa_endpoint_returns_404_for_nonexistent_collection():
         "nonexistent_collection"
     )
     mock_answer_question.assert_not_called()
+
+def test_answer_question_groups_passages_by_page():
+    def chunk(chunk_id, page, text):
+        return {
+            "chunk_id": chunk_id,
+            "text": text,
+            "metadata": {
+                "document_id": "doc",
+                "document_name": "doc.pdf",
+                "page_number": page,
+            },
+        }
+
+    chunks = [chunk("c0", 1, "first"), chunk("c1", 1, "second"), chunk("c2", 2, "third")]
+    module = "app.generation.qa_service"
+
+    with patch(f"{module}.retrieve_relevant_chunks", return_value=chunks), \
+         patch(f"{module}.filter_relevant_chunks", return_value=chunks), \
+         patch(f"{module}.build_context", return_value="context"), \
+         patch(f"{module}.build_prompt", return_value={}), \
+         patch(f"{module}.generate_answer", return_value="answer"):
+        result = answer_question(collection=None, question="Question?")
+
+    assert [s["page_number"] for s in result["sources"]] == [1, 2]
+    assert result["sources"][0]["passages"] == ["first", "second"]

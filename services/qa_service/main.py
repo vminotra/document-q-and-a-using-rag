@@ -39,6 +39,9 @@ def ask_question(request: QARequest):
             detail="Collection not found."
         )
 
+    except chromadb.errors.InvalidArgumentError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
     except Exception:
         logger.exception("Error processing QA request")
         raise HTTPException(

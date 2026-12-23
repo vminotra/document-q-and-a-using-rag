@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class IngestionRequest(BaseModel):
-    document_id: str = Field(min_length=1)
+    document_id: str = Field(min_length=1, pattern=r"^[^/]+$")
     collection_name: str = Field(min_length=1)
     strategy: str = "fixed_token"
     chunk_size: int = Field(default=512, gt=0)
@@ -15,18 +15,6 @@ class IngestionRequest(BaseModel):
     def validate_non_empty_strings(cls, value):
         if isinstance(value, str) and not value.strip():
             raise ValueError("Value cannot be empty")
-        return value
-
-    @field_validator("strategy")
-    @classmethod
-    def validate_strategy(cls, value):
-        supported_strategies = {"fixed_token", "sentence"}
-
-        if value not in supported_strategies:
-            raise ValueError(
-                f"Unsupported chunking strategy: {value}"
-            )
-
         return value
 
     @field_validator("min_words")
@@ -61,3 +49,33 @@ class IngestionRequest(BaseModel):
             )
 
         return value
+
+
+class IngestionResponse(BaseModel):
+    document_id: str
+    document_name: str
+    page_count: int
+    chunk_count: int
+
+
+class CollectionList(BaseModel):
+    collections: list[str]
+
+
+class DocumentSummary(BaseModel):
+    document_id: str
+    document_name: str
+    chunk_count: int
+
+
+class DocumentStats(DocumentSummary):
+    indexed_page_count: int
+    page_numbers: list[int]
+    chunking_strategies: list[str]
+
+
+class DeleteResponse(BaseModel):
+    document_id: str
+    deleted: bool
+    deleted_chunks: int
+    message: str

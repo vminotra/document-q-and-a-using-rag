@@ -142,3 +142,7 @@ def insert_chunks(
     print(
         f"Collection contains {collection.count()} chunks"
     )
+
+
+def list_collection_names():
+    return sorted(collection.name for collection in client.list_collections())

@@ -57,29 +57,23 @@ def answer_question(collection, question, document_id_list=None, top_k=5):
 
     answer = generate_answer(**prompt)
 
-    sources = []
-
-    seen_sources = set()
+    sources_by_page = {}
 
     for chunk in results_filtered_by_relevance:
         metadata = chunk["metadata"]
+        key = (metadata.get("document_id"), metadata.get("page_number"))
 
-        source_key = (
-            metadata.get("document_id"),
-            metadata.get("page_number")
-        )
-
-        if source_key not in seen_sources:
-            seen_sources.add(source_key)
-            sources.append({
-                "document_id": metadata.get("document_id"),
-                "document_name": metadata.get("document_name"),
-                "page_number": metadata.get("page_number"),
-                "chunk_id": chunk.get("chunk_id")
-            })
+        source = sources_by_page.setdefault(key, {
+            "document_id": metadata.get("document_id"),
+            "document_name": metadata.get("document_name"),
+            "page_number": metadata.get("page_number"),
+            "chunk_id": chunk.get("chunk_id"),
+            "passages": []
+        })
+        source["passages"].append(chunk["text"])
 
     return {
         "question": question,
         "answer": answer,
-        "sources": sources
+        "sources": list(sources_by_page.values())
     }
