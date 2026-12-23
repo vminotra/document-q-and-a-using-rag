@@ -47,6 +47,9 @@ export async function getDocuments(collection: string): Promise<DocumentSummary[
   const params = new URLSearchParams({ collection_name: collection })
   const response = await fetch(`/api/ingestion/documents?${params}`)
 
+  // A new collection doesn't exist until its first upload
+  if (response.status === 404) return []
+
   if (!response.ok) {
     throw new Error(`Could not load documents (${response.status})`)
   }

@@ -20,10 +20,16 @@ function App() {
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
   }, [])
+  
+  function addCollection(form: HTMLFormElement) {
+    const name = String(new FormData(form).get('name'))
+    setCollections((current) => (current.includes(name) ? current : [...current, name]))
+    setSelected(name)
+    form.reset()
+  }
 
   if (loading) return <p>Loading collections...</p>
   if (error) return <p role="alert">{error}</p>
-  if (collections.length === 0) return <p>No collections yet.</p>
 
   return (
     <main>
@@ -36,12 +42,24 @@ function App() {
           ))}
         </select>
       </label>
-      <div key={selected}>
+      <form onSubmit={(e) => { e.preventDefault(); addCollection(e.currentTarget) }}>
+        <input
+          name="name"
+          aria-label="New collection name"
+          placeholder="New collection name"
+          pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]+[a-zA-Z0-9]"
+          title="At least 3 characters: letters, numbers, dots, underscores or hyphens. Start and end with a letter or number."
+          required
+        />{' '}
+        <button type="submit">New collection</button>
+      </form>
+
+      {selected && <div key={selected}>
         <AskForm collection={selected} />
         <UploadForm collection={selected} onUploaded={() => setVersion((v) => v + 1)} />
         <DocumentList key={version} collection={selected} />
-      </div>
-
+      </div>}
+      
     </main>
   )
 }
