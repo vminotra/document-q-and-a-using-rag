@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getCollections } from './api'
 import AskForm from './AskForm'
+import DocumentList from './DocumentList'
 
 function App() {
   const [collections, setCollections] = useState<string[]>([])
@@ -33,7 +34,11 @@ function App() {
           ))}
         </select>
       </label>
-      <AskForm key={selected} collection={selected} />
+      <div key={selected}>
+        <AskForm collection={selected} />
+        <DocumentList collection={selected} />
+      </div>
+
     </main>
   )
 }

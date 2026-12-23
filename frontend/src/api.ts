@@ -36,3 +36,31 @@ export async function askQuestion(collection: string, question: string): Promise
 
   return response.json()
 }
+
+export type DocumentSummary = {
+  document_id: string
+  document_name: string
+  chunk_count: number
+}
+
+export async function getDocuments(collection: string): Promise<DocumentSummary[]> {
+  const params = new URLSearchParams({ collection_name: collection })
+  const response = await fetch(`/api/ingestion/documents?${params}`)
+
+  if (!response.ok) {
+    throw new Error(`Could not load documents (${response.status})`)
+  }
+  return response.json()
+}
+
+export async function deleteDocument(collection: string, documentId: string): Promise<void> {
+  const params = new URLSearchParams({ collection_name: collection })
+  const response = await fetch(
+    `/api/ingestion/documents/${encodeURIComponent(documentId)}?${params}`,
+    { method: 'DELETE' },
+  )
+
+  if (!response.ok) {
+    throw new Error(`Could not delete the document (${response.status})`)
+  }
+}
