@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { getCollections } from './api'
 import AskForm from './AskForm'
 import DocumentList from './DocumentList'
+import UploadForm from './UploadForm'
 
 function App() {
   const [collections, setCollections] = useState<string[]>([])
   const [selected, setSelected] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     getCollections()
@@ -36,7 +38,8 @@ function App() {
       </label>
       <div key={selected}>
         <AskForm collection={selected} />
-        <DocumentList collection={selected} />
+        <UploadForm collection={selected} onUploaded={() => setVersion((v) => v + 1)} />
+        <DocumentList key={version} collection={selected} />
       </div>
 
     </main>

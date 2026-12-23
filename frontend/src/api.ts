@@ -64,3 +64,18 @@ export async function deleteDocument(collection: string, documentId: string): Pr
     throw new Error(`Could not delete the document (${response.status})`)
   }
 }
+
+export async function uploadDocument(form: FormData): Promise<void> {
+  // Don't set Content-Type: the browser adds it for file uploads
+  const response = await fetch('/api/ingestion/documents/ingest', {
+    method: 'POST',
+    body: form,
+  })
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null)
+    throw new Error(
+      typeof body?.detail === 'string' ? body.detail : `Upload failed (${response.status})`,
+    )
+  }
+}
