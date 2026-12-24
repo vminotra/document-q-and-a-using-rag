@@ -26,7 +26,7 @@ services:
       - path: .env                 # API keys, model names, etc.
         required: false
     ports:
-      - "8001:8001"                # host:container
+      - "127.0.0.1:8001:8001"                # host:container
     depends_on:
       chromadb:
         condition: service_healthy
@@ -44,7 +44,7 @@ services:
       - path: .env
         required: false
     ports:
-      - "8000:8000"                # host:container
+      - "127.0.0.1:8000:8000"                # host:container
     depends_on:
       chromadb:
         condition: service_healthy
@@ -58,6 +58,8 @@ services:
       - ingestion
       - qa
     restart: unless-stopped
+    volumes:
+      - ./.htpasswd:/etc/nginx/.htpasswd:ro
 
 volumes:
   chroma_data:
