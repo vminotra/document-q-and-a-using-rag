@@ -33,7 +33,7 @@ function App() {
 
   return (
     <main>
-      <h1>Document Q&A</h1>
+      <h1>Document Q&A. Woohoo!!</h1>
       <label>
         Collection{' '}
         <select value={selected} onChange={(e) => setSelected(e.target.value)}>
