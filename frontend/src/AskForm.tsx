@@ -25,6 +25,7 @@ function AskForm({ collection }: { collection: string }) {
       <form onSubmit={(e) => { e.preventDefault(); ask() }}>
         <textarea
           aria-label="Question"
+          placeholder="Ask a question about your documents..."
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           maxLength={2000}
@@ -42,7 +43,8 @@ function AskForm({ collection }: { collection: string }) {
       {result && (
         <>
           <h2>Answer</h2>
-          <p style={{ whiteSpace: 'pre-wrap' }}>{result.answer}</p>
+          <p className="answer">{result.answer}</p>
+          {/* <p style={{ whiteSpace: 'pre-wrap' }}>{result.answer}</p> */}
 
           {result.sources.length > 0 && <h3>Sources</h3>}
           {result.sources.map((source) => (

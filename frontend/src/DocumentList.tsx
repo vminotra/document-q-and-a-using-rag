@@ -43,7 +43,7 @@ async function removeSelected() {
           </li>
         ))}
       </ul>
-      <button type="button" onClick={removeSelected} disabled={!selectedId}>
+      <button type="button" onClick={removeSelected} disabled={!selectedId} className="danger">
         Delete selected document
       </button>
     </section>
