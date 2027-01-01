@@ -1,6 +1,7 @@
 # Document Q&A with RAG
 
 Upload PDF documents, ask questions about them, and check every answer against the source passages it came from.
+You can try it out at vminotra.duckdns.org, it is password protected so reach out to me at vminotra@gmail.com for access. 
 
 <!-- Add a screenshot: ![Ask page](docs/ask-page.png) -->
 <!-- Add your demo video link here -->
